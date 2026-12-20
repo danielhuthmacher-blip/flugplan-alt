@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flugplan</title>
+<title>Himmelspur</title>
 <meta name="description" content="Persönlicher Begleiter für Gleitschirmflieger: Wetter von Europa bis zum Talwind verstehen, selbst beobachten und täglich sehen, welcher Startplatz zum Wind passt.">
 <meta name="theme-color" content="#1f4e79">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Flugplan">
+<meta name="apple-mobile-web-app-title" content="Himmelspur">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f2,#10161d);--card:light-dark(#ffffff,#18212b);--ink:light-dark(#1d2833,#e9edf1);--mute:light-dark(#5d6873,#9aa6b2);
@@ -148,7 +148,7 @@ html.storymode body{background:#14263a}
 <header class="hero" id="hero">
  <svg id="sky" viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
  <div class="wrap">
-  <div class="place" id="place">Flugplan</div>
+  <div class="place" id="place">Himmelspur</div>
   <h1 id="heroTitle">Was zeigt der Himmel heute?</h1>
   <div class="why" id="heroWhy">Wetter wird geladen …</div>
  </div>
@@ -788,7 +788,7 @@ function initStory(){
 }
 
 function vHeute(){
- if(!D) return '<div class="card" style="margin-top:calc(30px + env(safe-area-inset-top))">'+(err?'<h3>Keine Wetterdaten</h3><p>'+esc(err)+'</p><p><button class="btn" data-act="reload">Erneut laden</button> <a href="?demo">Mit Demodaten ansehen</a></p>':'<p>Wetter wird geladen …</p>')+'</div>';
+ if(!D) return '<div class="card" style="margin-top:calc(30px + env(safe-area-inset-top))">'+(err?'<h3>Keine Wetterdaten</h3><p>'+esc(err)+'</p><p><button class="btn" data-act="reload">Erneut laden</button> <a href="?demo">Mit Demodaten ansehen</a></p>':'<div style="text-align:center"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(78vw,340px);border-radius:16px"><p class="mute">Wetter wird geladen …</p></div>')+'</div>';
  const day=dayKey(), g=signals(day), R=rec(), list=scoreTopics(g);
  if(!R.topic||!TOPICS[R.topic]) R.topic=list[0].k;
  R.found=R.found||[];
@@ -959,7 +959,7 @@ function vJournal(){
 
 function vMehr(){
  const L=S.lim, V=S.valley;
- return '<h1 style="margin-top:calc(20px + env(safe-area-inset-top))">Einstellungen</h1><div class="card"><h3>Dein Ort</h3>'+
+ return '<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(60vw,240px);border-radius:16px"></div><h1>Einstellungen</h1><div class="card"><h3>Dein Ort</h3>'+
   '<label for="hn">Name</label><input id="hn" value="'+esc(S.home.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="hla">Breite</label><input id="hla" inputmode="decimal" value="'+S.home.lat+'"></div><div><label for="hlo">Länge</label><input id="hlo" inputmode="decimal" value="'+S.home.lon+'"></div></div>'+
   '<p><button class="btn ghost" data-act="gps">Aktuellen Standort nehmen</button></p><label for="rad">Fluggebiete im Umkreis (km)</label><input id="rad" type="number" min="10" max="150" value="'+S.radius+'"></div>'+
   '<div class="card"><h3>Dein Tal für den Talwind</h3><label for="vn">Name</label><input id="vn" value="'+esc(V.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vla">Breite</label><input id="vla" inputmode="decimal" value="'+V.lat+'"></div><div><label for="vlo">Länge</label><input id="vlo" inputmode="decimal" value="'+V.lon+'"></div><div><label for="vup">Talwind aus (°)</label><input id="vup" type="number" value="'+V.up+'"></div></div><p class="mute">Talwind aus: Richtung, aus der der Wind tagsüber taleinwärts kommt. Im Inntal bei Oberaudorf etwa 20° (Nordnordost).</p></div>'+
@@ -1754,7 +1754,7 @@ document.addEventListener('click',e=>{
  if(a==='fnote'&&curFlight){curFlight.note=$('#fnote').value.trim();save();b.textContent='Gespeichert ✓'}
  if(a==='peek'){R.peek=true;save();show('heute');scrollTo(0,y)}
  if(a==='note'){R.note=$('#note').value.trim();save();show('journal');scrollTo(0,0)}
- if(a==='export'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='flugplan-sicherung-'+dayKey()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+ if(a==='export'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='himmelspur-sicherung-'+dayKey()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
  if(a==='gps'&&navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{$('#hla').value=p.coords.latitude.toFixed(3);$('#hlo').value=p.coords.longitude.toFixed(3);$('#hn').value='Mein Standort'},()=>alert('Standort nicht verfügbar'));
  if(a==='saveset'){const la=num('#hla'),lo=num('#hlo');
   if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180){if(la!==S.home.lat||lo!==S.home.lon||+$('#rad').value!==S.radius){S.sites=null;S.sitesAt=null}S.home={name:$('#hn').value.trim()||'Mein Ort',lat:la,lon:lo};S.homeSet=true}
