@@ -528,7 +528,7 @@ function europeMap(E,day,hr){
  s='<svg class="map" viewBox="0 0 400 '+MAP.H+'"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#fff"/></marker></defs>'+s.slice(s.indexOf('>')+1);
  for(const [n,la,lo] of PLACES){const [x,y]=px(la,lo);s+='<circle cx="'+x+'" cy="'+y+'" r="2" fill="#1d2833"/><text x="'+(x+4)+'" y="'+(y-3)+'" font-size="10" fill="#1d2833">'+n+'</text>'}
  const [hx,hy]=px(S.home.lat,S.home.lon);s+='<circle cx="'+hx+'" cy="'+hy+'" r="6" fill="#f2b84b" stroke="#1d2833" stroke-width="1.5"/><text x="'+(hx+8)+'" y="'+(hy+4)+'" font-size="11" font-weight="700" fill="#1d2833">Du</text>';
- return s+'</svg>';
+ return s+trajSVG(day)+'</svg>';
 }
 function airMass(day){
  const E=D.europe, home=D.pts[0], h=at(home,day,12), w7=h&&lvl(h,700); if(!E||!w7) return null;
@@ -552,7 +552,7 @@ function airMass(day){
 
 /* ---------- Ansichten ---------- */
 let D=null, view='heute', fday=0, mapDay=0, err='';
-const views={baerte:vBaerte,ground:vGround,ghtrain:vGhTrain,ghdebrief:vGhDebrief,woche:vWoche,heute:vHeute,fliegen:vFliegen,training:vTraining,flug:vFlug,journal:vJournal,mehr:vMehr};
+const views={start:vStart,baerte:vBaerte,ground:vGround,ghtrain:vGhTrain,ghdebrief:vGhDebrief,woche:vWoche,heute:vHeute,fliegen:vFliegen,training:vTraining,flug:vFlug,journal:vJournal,mehr:vMehr};
 function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#hero').style.display='none';const SM=['flug','ground','ghtrain','ghdebrief','baerte'];document.documentElement.classList.toggle('storymode',(v==='heute'&&!!D)||SM.includes(v));$('#view').innerHTML=views[v]();if((v==='heute'&&D)||v==='woche'||SM.includes(v))initStory();else if(v==='journal')fillPhotos();else if(v==='training')fillThumbs()}
 function rec(){const k=dayKey();return S.days[k]||(S.days[k]={steps:{},topic:null,guess:null,seen:null,note:''})}
 
@@ -690,7 +690,7 @@ const BRIDGE={
 // typische Wege durchs Wetter (für die Karte)
 const TYPICAL=['foehn>nebel','foehn>inversion','ruhig>nebel','ruhig>front','front>ruhig','ruhig>inversion','inversion>nebel','nebel>inversion','ruhig>foehn','inversion>foehn','foehn>front','front>regen','front>schnee','regen>quellwolken','regen>blau','schnee>ruhig','quellwolken>gewitter','gewitter>front','blau>quellwolken','ruhig>blau','blau>talwind','front>wind'];
 const MAPXY={ruhig:[70,46],inversion:[34,128],nebel:[56,196],foehn:[186,30],front:[300,62],schnee:[330,150],regen:[288,224],quellwolken:[186,252],gewitter:[104,290],blau:[150,150],talwind:[232,150],wind:[330,282]};
-function observedDays(){return Object.entries(S.days).filter(([,r])=>r.topic&&(r.seen||r.found?.length)).sort((a,b)=>a[0].localeCompare(b[0]))}
+function observedDays(){return Object.entries(S.days).filter(([,r])=>r.topic&&(r.seen||r.found?.length)&&r.sure!=='vermutet'&&!(r.found?.length===1&&r.found[0]==='Kann ich nicht beurteilen')).sort((a,b)=>a[0].localeCompare(b[0]))}
 function transitions(){const o=observedDays(),t={};for(let i=1;i<o.length;i++){const [d0,a]=o[i-1],[d1,b]=o[i];if(a.topic!==b.topic&&dayKey(addDays(new Date(d0+'T12:00'),1))===d1){const k=a.topic+'>'+b.topic;t[k]=(t[k]||0)+1}}return t}
 function bridgeText(k){const yR=S.days[dayKey(addDays(new Date(),-1))];if(!yR?.topic||yR.topic===k)return null;
  return BRIDGE[yR.topic+'>'+k]||('Gestern '+(NP[yR.topic][2]?'waren es ':'war es ')+NP[yR.topic][0]+', heute '+(NP[k][2]?'sind es ':'ist es ')+NP[k][0]+'. Was hat sich über Nacht verändert?')}
@@ -809,11 +809,11 @@ function vHeute(){
   (S.homeSet?'':'<p class="small" style="opacity:.9">Noch rechnet die App mit München. <button class="linkbtn" data-v="mehr">Deinen Ort einstellen</button></p>')+
   '<div class="next">Die Geschichte des Tages ↓</div></section>';
  // 1 Europa
- const am=airMass(day), e=steps[0];
- h+='<section class="ch" '+st('#173a63','#3b78b5')+'><div class="kick">Kapitel 1 · Europa</div><h2>'+esc(am?(am.ws<12?'Die Luft bleibt liegen':'Gestern war deine Luft noch über '+am.reg):'Die große Wetterlage')+'</h2>'+
-  (am?'<p>'+esc(am.txt)+'</p>':'')+
+ const am=airMass(day), e=steps[0]; let AS=null; try{AS=airStory()}catch(x){}
+ h+='<section class="ch" '+st('#173a63','#3b78b5')+'><div class="kick">Kapitel 1 · Europa</div><h2>'+esc(AS?AS.head:am?(am.ws<12?'Die Luft bleibt liegen':'Die Luft kommt aus '+DIRTXT(am.wd)):'Die große Wetterlage')+'</h2>'+
+  (AS?'<p>'+esc(AS.txt)+'</p><div class="panel" style="margin:6px 0 10px"><div class="kick" style="opacity:.9">Was das meist bedeutet</div><p style="margin:.3em 0 0">'+esc(AS.mean)+'</p></div>':am?'<p>'+esc(am.txt)+'</p>':'')+
   (D.europe?'<div class="panel light reveal-in"><div class="opts" style="margin-top:0">'+['Heute 12 Uhr','Morgen 12 Uhr'].map((t,i)=>'<button class="opt'+(mapDay===i?' on':'')+'" data-map="'+i+'" style="min-height:36px;padding:4px 12px">'+t+'</button>').join('')+'</div>'+europeMap(D.europe,dayKey(addDays(new Date(),mapDay)),12)+
-  '<p class="mute" style="margin:8px 0 4px">Farben zeigen die Temperatur in 1.500 m, blau ist kalt, rot warm. Die Linien verbinden gleichen Luftdruck, violett gestrichelt sind Luftmassengrenzen, die Pfeile zeigen den Wind in 3.000 m.</p><p class="small" style="margin:0"><a href="https://www.dwd.de/DE/leistungen/hobbymet_wk_europa/hobbyeuropakarten.html" target="_blank" rel="noopener">Frontenkarten des DWD</a> · <a href="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure" target="_blank" rel="noopener">Met Office</a></p>'+
+  '<p class="mute" style="margin:8px 0 4px">Farben zeigen die Temperatur in 1.500 m, blau ist kalt, rot warm. Die Linien verbinden gleichen Luftdruck, violett gestrichelt sind Luftmassengrenzen, die Pfeile den Wind in 3.000 m. Gestrichelt schwarz: der Weg deiner Luft in den letzten zwei Tagen.</p><p class="small" style="margin:0"><a href="https://www.dwd.de/DE/leistungen/hobbymet_wk_europa/hobbyeuropakarten.html" target="_blank" rel="noopener">Frontenkarten des DWD</a> · <a href="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure" target="_blank" rel="noopener">Met Office</a></p>'+
   '<details style="margin-top:8px"><summary>Frontenkarte des DWD: jetzt und morgen</summary><p class="mute" style="margin:6px 0 2px">Analyse, die echte Lage von heute früh</p><img loading="lazy" src="https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/bwk_bodendruck_na_ana.png" alt="Bodenanalyse des DWD mit Fronten" style="width:100%;border-radius:10px" onerror="this.remove()"><p class="mute" style="margin:8px 0 2px">Vorhersage für morgen Mittag</p><img loading="lazy" src="https://www.dwd.de/DWD/wetter/wv_spez/hobbymet/wetterkarten/ico_tkboden_na_036.png" alt="Bodendruck- und Frontenprognose des DWD" style="width:100%;border-radius:10px" onerror="this.remove()"></details>'+
   (D.dwd?'<details style="margin-top:8px"><summary>Was der DWD schreibt</summary><p class="small" style="white-space:pre-line">'+esc(D.dwd)+'</p></details>':'')+'</div>':'<p class="small">Die Europakarte lädt noch …</p>')+
   '<div class="next">Weiter zu den Alpen ↓</div></section>';
@@ -827,8 +827,8 @@ function vHeute(){
   '<div class="hours reveal-in" aria-label="Himmel von 8 bis 19 Uhr">'+hrs.map(x=>'<div>'+hourIcon(x)+'<b>'+x.hr+'</b><br><span>'+r0(x.T)+'°</span></div>').join('')+'</div>'+
   '<p><label class="cta">📷 Himmel festhalten<input type="file" id="snap" accept="image/*" capture="environment" hidden></label></p><div class="thumbs" id="thumbs"></div>'+
   (T.safe?'<p class="small" style="opacity:.92">⚠︎ '+esc(T.safe)+'</p>':'')+
-  '<h3 style="margin-top:14px">Was hast du entdeckt?</h3><div class="finds">'+T.seen.map(o=>'<button class="find'+(R.found.includes(o)?' on':'')+'" data-find="'+esc(o)+'">'+(R.found.includes(o)?'✓ ':'')+esc(o)+'</button>').join('')+'</div>'+
-  (done?'<div class="panel light reveal-card" id="reveal"><div class="kick" style="color:var(--alp)">🔭 Das steckt dahinter</div><p style="margin:.4em 0">'+esc(E?.res?E.res(g,y):resolveText(k,g))+'</p>'+((e=>e==null?'<p style="margin:0 0 8px;font-weight:700">📝 Hier misst nur dein Blick, das Modell kennt die Antwort nicht. Schreib im letzten Kapitel einen Satz dazu, dann kannst du morgen vergleichen.</p>':R.found.includes(T.seen[e])?'<p style="margin:0 0 8px;font-weight:700">🎯 Treffer: Du hast gesehen, was das Modell gerechnet hat.</p>':'<p style="margin:0 0 8px;font-weight:700">🤔 Spannend: Das Modell rechnete eher mit „'+esc(T.seen[e])+'“. Wer liegt richtig? Schau später noch einmal hin, das ist genau der Moment, in dem du lernst.</p>')((()=>{try{return E?(E.exp?E.exp(g,y):null):EXPECT[k]?.(g)}catch(x){return null}})()))+'<p class="small" style="margin:0 0 12px">Dein Fund: '+esc(R.found.join(', '))+'. Wenn sich der Himmel ändert, tipp einfach neu.</p><button class="cta dark" data-goto="4">Weiter: was macht dein Tal? ↓</button></div>':'<div class="next">Tipp an, was du siehst. Dann erfährst du, was dahintersteckt.</div>')+'</section>';
+  '<h3 style="margin-top:14px">Was hast du entdeckt?</h3><div class="finds">'+[...T.seen,OTHER,UNCLEAR].map(o=>'<button class="find'+(R.found.includes(o)?' on':'')+'" data-find="'+esc(o)+'">'+(R.found.includes(o)?'✓ ':'')+esc(o)+'</button>').join('')+'</div>'+
+  (done?'<div class="panel light reveal-card" id="reveal"><div class="kick" style="color:var(--alp)">🔭 Das steckt dahinter</div><p style="margin:.4em 0">'+esc(E?.res?E.res(g,y):resolveText(k,g))+'</p>'+((e=>obsVerdict(R,T,e))((()=>{try{return E?(E.exp?E.exp(g,y):null):EXPECT[k]?.(g)}catch(x){return null}})()))+(R.found.includes(UNCLEAR)?'':'<div class="opts" style="margin:0 0 8px;align-items:center"><span class="small">Wie sicher bist du?</span>'+[['sicher','Sicher gesehen'],['vermutet','Vermute ich']].map(([k,t])=>'<button class="opt'+((R.sure||'sicher')===k?' on':'')+'" data-sure="'+k+'" style="min-height:34px;padding:4px 12px">'+t+'</button>').join('')+'</div>')+'<p class="small" style="margin:0 0 12px">Dein Fund: '+esc(R.found.join(', '))+'. Wenn sich der Himmel ändert, tipp einfach neu.</p><button class="cta dark" data-goto="4">Weiter: was macht dein Tal? ↓</button></div>':'<div class="next">Tipp an, was du siehst. Dann erfährst du, was dahintersteckt.</div>')+'</section>';
  // 4 Tal
  const v=steps[3], vt=g.vt;
  h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr atmet das Tal ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Dein Mini-Auftrag: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Kann man heute fliegen? ↓</div></section>';
@@ -838,11 +838,11 @@ function vHeute(){
  let best=null; try{const res=siteResults(day);best=res.find(r=>r.win)||res.find(r=>r.win1)}catch(x){}
  h+='<section class="ch" '+st(best?.win?'#2c7a3f':'#5a5f6b',best?.win?'#8cc96b':'#9aa3ad')+'><div class="kick">Kapitel '+(D.mods||!D.modsErr?6:5)+' · Fliegen</div>';
  if(best){const w=best.win||best.win1, mid=best.hrs.find(x=>x.hr===13)||best.hrs[0];
-  h+='<h2>'+esc(best.site.name)+', '+w.a+' bis '+(w.e+1)+' Uhr</h2><div class="panel reveal-in" style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center">'+rose(best.site.dirs||[],mid?.w,72)+'<p style="margin:0">'+(best.win?'Startrichtung und Wind passen zusammen.':'Geht, mit Einschränkungen: '+esc([...new Set(best.hrs.flatMap(x=>x.why))].slice(0,2).join(', '))+'.')+(best.ceil?' Thermik bis etwa '+fmtM(best.ceil)+'.':'')+'</p></div>'}
+  h+='<h2>'+esc(best.site.name)+', '+w.a+' bis '+(w.e+1)+' Uhr</h2><div class="panel reveal-in" style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center">'+rose(best.site.dirs||[],mid?.w,72)+'<p style="margin:0">'+(best.win?'Laut Modell passen Startrichtung und Wind zusammen.':'Geht, mit Einschränkungen: '+esc([...new Set(best.hrs.flatMap(x=>x.why))].slice(0,2).join(', '))+'.')+(best.ceil?' Thermik bis etwa '+fmtM(best.ceil)+'.':'')+'</p></div>'}
  else h+='<h2>Heute ist Bodentag</h2><p>'+esc([...new Set(siteResults(day).flatMap(r=>r.hrs.flatMap(x=>x.why)).map(x=>x.replace(/ \d+ km\/h/,'')))].slice(0,3).join(', ')||'Kein Startplatz passt zum Wind.')+'. Bodentage sind die besten Beobachtungstage.</p><p><button class="cta" data-v="ground">🪁 Kannst du heute groundhandeln? →</button></p>';
  if(best){try{const a=bartAreas().find(x=>distKm(x,best.site)<3),c=a&&(clusters(a.flights,k).find(c=>c.nf>=1)||a.cl.find(c=>c.nf>=2));if(c)h+='<div class="panel"><div class="kick" style="opacity:.9">⭐ Dein Bart dort</div><p style="margin:.3em 0 0;font-size:16px">'+esc(where(c,a))+', '+f1(c.climb)+' m/s bis '+fmtA(c.a1)+(a.flights.some(f=>f.wx?.k===k)?', an einem Tag wie heute.':'.')+' <button class="linkbtn" data-v="baerte" style="color:#fff">Karte →</button></p></div>'}catch(x){}}
  {const L=D.pg?.[day];if(L?.length){const pb=L.slice().sort((a,b)=>b.fly-a.fly)[0];h+='<div class="panel"><div class="kick" style="opacity:.9">Dritte Meinung: Paraglidable</div><p style="margin:.3em 0 0;font-size:16px">'+esc(pb.name)+': <b>'+pct(pb.fly)+'</b> Flugwahrscheinlichkeit.'+(!best?.win&&pb.fly>=.6?' Paraglidable sieht mehr als das Modell hier. Wer hat recht?':best?.win&&pb.fly<.35?' Paraglidable ist deutlich skeptischer. Woran könnte das liegen?':'')+'</p></div>'}}
- h+='<p><button class="cta" data-v="fliegen">Alle Startplätze ansehen</button></p><p class="small" style="opacity:.85">Modellvorschlag. Ob es fliegbar ist, entscheidest du am Start.</p><div class="next">Zum Abschluss ↓</div></section>';
+ h+='<p><button class="cta" data-v="fliegen">Alle Startplätze ansehen</button></p><p class="small" style="opacity:.85">Modell-Einschätzung, keine Flugfreigabe. Ob es fliegbar ist, entscheidest du am Start.</p><div class="next">Zum Abschluss ↓</div></section>';
  // 6 Auflösung und Ausblick
  let tom=null; try{const d2=dayKey(addDays(new Date(),1)),g2=signals(d2),k2=scoreTopics(g2)[0].k;const t2=headline(k2,g2);const SAME={gewitter:'Morgen bleibt es gewittrig',foehn:'Der Föhn hält auch morgen',schnee:'Morgen schneit es weiter',front:'Die Front ist morgen noch nicht durch',regen:'Morgen regnet es weiter',nebel:'Morgen wieder Nebel',inversion:'Die Inversion bleibt auch morgen',quellwolken:'Morgen wieder Quellwolken',talwind:'Morgen wieder Talwind',blau:'Morgen wieder blau',wind:'Oben bläst es auch morgen',ruhig:'Das Hoch bleibt auch morgen'};tom={k:k2,h:k2===k?SAME[k2]:t2.h,s:t2.s.replace(/\bheute\b/g,'morgen').replace(/\bHeute\b/g,'Morgen')}}catch(x){}
  h+='<section class="ch" '+st('#1d2b4a','#4a3f7a')+'><div class="kick">Kapitel '+(D.mods||!D.modsErr?7:6)+' · Die Auflösung</div>';
@@ -853,7 +853,7 @@ function vHeute(){
  if(tom) h+='<div class="panel" style="margin-top:18px"><div class="kick">Morgen</div><h3 style="margin:.2em 0">'+esc(tom.h)+'</h3><p class="small" style="margin:0">'+esc(tom.s)+'</p></div>';
  const alt=list.filter(x=>x.k!==k&&x.v>=40).slice(0,2);
  if(alt.length&&!done) h+='<p class="small" style="margin-top:14px">Andere Geschichte für heute: '+alt.map(x=>'<button class="linkbtn" data-topic="'+x.k+'">'+esc(headline(x.k,g).h)+'</button>').join(' · ')+'</p>';
- h+='<p class="small" style="opacity:.75;margin-top:16px">ICON-D2 des DWD über Open-Meteo, Stand '+esc(D.at)+'. Planungshilfe zum Lernen, keine Flugfreigabe.</p></section></div>';
+ h+='<p class="small" style="opacity:.75;margin-top:16px">ICON-D2 des DWD über Open-Meteo, Stand '+esc(D.at)+'. Planungshilfe zum Lernen, keine Flugfreigabe. <button class="linkbtn" data-act="feedback" style="color:#fff">Rückmeldung geben</button></p></section></div>';
  return h;
 }
 
@@ -865,7 +865,7 @@ function bigToSmall(g,day){
  const mapD=dayKey(addDays(new Date(),mapDay));
  steps.push({title:'Europa: Hochs, Tiefs und Luftmassen',q:'Wird die Luft über dir bis morgen kälter oder wärmer?',opts:['Kälter','Etwa gleich','Wärmer'],truth:s1T,
   answer:(D.europe?'<div class="opts">'+['Heute 12 Uhr','Morgen 12 Uhr'].map((t,i)=>'<button class="opt'+(mapDay===i?' on':'')+'" data-map="'+i+'" style="min-height:36px;padding:4px 12px">'+t+'</button>').join('')+'</div>'+europeMap(D.europe,mapD,12)+
-   '<p class="mute">Die Farben zeigen die Temperatur in etwa 1.500 m, blau ist kalt, rot warm. Dunkle Linien verbinden gleichen Luftdruck (alle 5 hPa), graue Linien sind Küsten. Violett gestrichelt sind Luftmassengrenzen, dort liegen oft Fronten. Die Pfeile zeigen den Wind in 3.000 m.</p>':'')+
+   '<p class="mute">Die Farben zeigen die Temperatur in etwa 1.500 m, blau ist kalt, rot warm. Dunkle Linien verbinden gleichen Luftdruck (alle 5 hPa), graue Linien sind Küsten. Violett gestrichelt sind Luftmassengrenzen, dort liegen oft Fronten. Die Pfeile zeigen den Wind in 3.000 m, die gestrichelte Linie den Weg deiner Luft in den letzten zwei Tagen.</p>':'')+
    esc(am?am.txt:'')+
    ' <a href="https://www.dwd.de/DE/leistungen/hobbymet_wk_europa/hobbyeuropakarten.html" target="_blank" rel="noopener">Frontenkarten des DWD</a> · <a href="https://weather.metoffice.gov.uk/maps-and-charts/surface-pressure" target="_blank" rel="noopener">Met Office</a>'+
    (D.dwd?'<details style="margin-top:8px"><summary>Was der DWD schreibt</summary><p class="small" style="white-space:pre-line">'+esc(D.dwd)+'</p></details>':'')});
@@ -923,18 +923,18 @@ function vFliegen(){
  const top=res.filter(r=>r.known&&r.win).slice(0,3);
  h+='<button class="fcard" data-v="ground" style="grid-template-columns:48px 1fr;background:linear-gradient(135deg,#7a3f12,#e8a04b);color:#fff;border:0"><b style="font-size:30px;text-align:center">🪁</b><div><b>'+(top.length?'Groundhandling':'Kein Flugwetter? Groundhandling!')+'</b><br><span class="small">Wind-Check für deine Plätze und dein Trainer</span></div></button>';
  if(top.length){
-  h+='<section class="card" style="border-color:var(--go)"><p class="mute">Vorschlag: Startrichtung passt zum Wind</p>';
+  h+='<section class="card" style="border-color:var(--go)"><p class="mute">Modell-Einschätzung: Startrichtung passt zum Wind</p>';
   top.forEach((r,i)=>{const w=r.win, mid=r.hrs.find(x=>x.hr===Math.round((w.a+w.e)/2))||r.hrs[0];
    h+='<div style="display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;'+(i?'border-top:1px solid var(--line);padding-top:10px;margin-top:10px':'')+'">'+rose(r.site.dirs,mid.w)+'<div><h3 style="margin:0">'+esc(r.site.name)+', '+w.a+' bis '+(w.e+1)+' Uhr</h3><p class="small" style="margin:2px 0 0">Start nach '+(x=>x.length>1?x.slice(0,-1).join(', ')+' und '+x.at(-1):x[0])([...new Set(r.site.dirs.map(DIRTXT))])+', Wind '+r0(mid.w.ws)+' km/h aus '+DIRTXT(mid.w.wd)+': '+esc(mid.fit.txt)+
     (r.ceil?'. '+(mid.th?.cu?'Basis um ':'Thermik bis etwa ')+fmtM(r.ceil):'')+'</p></div></div>'});
-  h+='<p class="mute" style="margin-top:10px">Modellvorschlag. Ob es fliegbar ist, entscheidest du am Start.</p></section>';
+  h+='<p class="mute" style="margin-top:10px">Modell-Einschätzung, keine Flugfreigabe. Ob es fliegbar ist, entscheidest du am Start.</p></section>';
  } else h+='<section class="card"><h2>'+(fday?dl[0].toUpperCase()+dl.slice(1):'Heute')+' passt kein Startplatz zum Wind</h2><p>'+([...new Set(res.flatMap(r=>r.hrs.flatMap(x=>x.why)).map(x=>x.replace(/ \d+ km\/h/,'')))].slice(0,4).map(esc).join(', ')||'Für die Fluggebiete fehlen Daten.')+'</p><p class="mute">Ein guter Tag zum Beobachten. Auf „Heute“ findest du deinen Auftrag.</p></section>';
- h+='<p class="mute">Grün: Startrichtung passt, nach Modell fliegbar · Gelb: genau hinschauen · Rot: nach Modell nicht · Grau: dunkel oder außerhalb der Startzeiten</p>';
+ h+='<p class="mute">Die Farben zeigen, was die Wettermodelle rechnen, keine Flugfreigabe. Grün: Wind und Startrichtung passen laut Modell · Gelb: grenzwertig, genau hinschauen · Rot: laut Modell ungünstig · Grau: dunkel oder außerhalb der Startzeiten. Ob du fliegst, entscheidest du am Start.</p>';
  const col=s=>s===2?'var(--go)':s===1?'var(--mid)':s===0?'var(--no)':'var(--off)';
  const card=(r,open)=>{const mid=r.hrs.find(x=>x.hr===13)||r.hrs[0];return '<details class="card"'+(open?' open':'')+'><summary style="list-style:none"><div style="display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center">'+rose(r.site.dirs||[],mid?.w)+'<div><b>'+esc(r.site.name)+'</b><br><span class="mute">'+(r.site.km!=null?r0(r.site.km)+' km · ':'')+fmtA(r.z0)+(r.known?' · Start '+[...new Set(r.site.dirs.map(compass))].join(', '):'')+'</span></div></div>'+
    '<div class="strip" style="grid-template-columns:repeat('+r.hrs.length+',1fr)">'+r.hrs.map(x=>'<div title="'+x.hr+' Uhr" style="height:22px;background:'+col(x.s===2&&(x.fit.f??1)<0.6?1:x.s)+'"></div>').join('')+'</div>'+
    '<div class="strip mute" style="grid-template-columns:repeat('+r.hrs.length+',1fr);font-size:11px;margin-top:0">'+r.hrs.map(x=>'<span>'+(x.hr%2?'':x.hr)+'</span>').join('')+'</div>'+
-   '<div class="small">'+(r.win?'Passendes Fenster '+r.win.a+'–'+(r.win.e+1)+' Uhr':r.win1?'Mit Einschränkungen '+r.win1.a+'–'+(r.win1.e+1)+' Uhr':'Kein Fenster')+'</div></summary>'+
+   '<div class="small">'+(r.win?'Laut Modell passendes Fenster '+r.win.a+'–'+(r.win.e+1)+' Uhr':r.win1?'Mit Einschränkungen '+r.win1.a+'–'+(r.win1.e+1)+' Uhr':'Kein Fenster')+'</div></summary>'+
    '<div class="scroll"><table class="small" style="border-collapse:collapse;width:100%;margin-top:8px"><tr class="mute"><td>Uhr</td><td>Start</td><td>Ausrichtung</td><td>3.000 m</td><td>Thermik bis</td><td>Hinweis</td></tr>'+
    r.hrs.filter(x=>x.s>=0).map(x=>'<tr style="border-top:1px solid var(--line);vertical-align:top"><td>'+x.hr+'</td><td class="nw">'+r0(x.w.ws)+' '+compass(x.w.wd)+'</td><td>'+esc(x.fit.txt)+'</td><td class="nw">'+(x.w7?r0(x.w7.ws)+' '+compass(x.w7.wd):'–')+'</td><td class="nw">'+(x.th?r100(x.th.ceiling).toLocaleString('de-DE'):'–')+'</td><td>'+esc(x.why.join(', ')||'–')+'</td></tr>').join('')+'</table></div>'+
    (r.hrs.some(x=>x.ch1)?'<p class="mute" style="margin:8px 0 0">Startwind, Böen und tiefe Wolken aus dem Schweizer Modell ICON-CH1 (1 km, Gitterpunkt auf '+fmtA(D.pts[NSITE+D.sites.indexOf(r.site)]?.ch1z)+'). Thermik und Höhenwind aus ICON-D2.</p>':((c=>c?'<p class="small" style="margin:8px 0 0"><b>Zweite Meinung:</b> Das Schweizer Modell ICON-CH1 (1 km) sieht um '+c.hr+' Uhr '+r0(c.c1.ws)+' km/h aus '+DIRTXT(c.c1.wd)+(c.c1.g!=null?', Böen '+r0(c.c1.g):'')+'. ICON-D2 rechnet hier '+r0(c.w.ws)+' km/h aus '+DIRTXT(c.w.wd)+'.</p>':'')(r.hrs.find(x=>x.hr===13&&x.c1)||r.hrs.find(x=>x.c1))))+'<p class="small" style="margin-bottom:4px"><b>Gegenprobe:</b> Was sagen die anderen zu '+esc(r.site.name)+'? Erst selbst einschätzen, dann nachsehen.</p><p><a href="https://www.burnair.cloud/" target="_blank" rel="noopener">burnair</a> · <a href="https://bestair.ai/de/" target="_blank" rel="noopener">BestAir</a> · <a href="https://www.google.com/maps?q='+r.site.lat+','+r.site.lon+'" target="_blank" rel="noopener">Karte</a></p></details>'};
@@ -961,14 +961,16 @@ function vMehr(){
  const L=S.lim, V=S.valley;
  return '<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(60vw,240px);border-radius:16px"></div><h1>Einstellungen</h1><div class="card"><h3>Dein Ort</h3>'+
   '<label for="hn">Name</label><input id="hn" value="'+esc(S.home.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="hla">Breite</label><input id="hla" inputmode="decimal" value="'+S.home.lat+'"></div><div><label for="hlo">Länge</label><input id="hlo" inputmode="decimal" value="'+S.home.lon+'"></div></div>'+
-  '<p><button class="btn ghost" data-act="gps">Aktuellen Standort nehmen</button></p><label for="rad">Fluggebiete im Umkreis (km)</label><input id="rad" type="number" min="10" max="150" value="'+S.radius+'"></div>'+
-  '<div class="card"><h3>Dein Tal für den Talwind</h3><label for="vn">Name</label><input id="vn" value="'+esc(V.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vla">Breite</label><input id="vla" inputmode="decimal" value="'+V.lat+'"></div><div><label for="vlo">Länge</label><input id="vlo" inputmode="decimal" value="'+V.lon+'"></div><div><label for="vup">Talwind aus (°)</label><input id="vup" type="number" value="'+V.up+'"></div></div><p class="mute">Talwind aus: Richtung, aus der der Wind tagsüber taleinwärts kommt. Im Inntal bei Oberaudorf etwa 20° (Nordnordost).</p></div>'+
+  '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="gps">Aktuellen Standort nehmen</button><button class="btn ghost" data-act="obsearch2">Ort nach Name suchen</button></p>'+(obState.hits&&view==='mehr'?obState.hits.map((r,i)=>'<button class="fcard" data-obpick="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(r.name)+'</b><br><span class="mute">'+esc(r.info)+'</span></div></button>').join(''):'')+'<label for="rad">Fluggebiete im Umkreis (km)</label><input id="rad" type="number" min="10" max="150" value="'+S.radius+'"></div>'+
+  '<div class="card"><h3>Dein Tal für den Talwind</h3><label for="vn">Name</label><input id="vn" value="'+esc(V.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vla">Breite</label><input id="vla" inputmode="decimal" value="'+V.lat+'"></div><div><label for="vlo">Länge</label><input id="vlo" inputmode="decimal" value="'+V.lon+'"></div><div><label for="vup">Talwind aus (°)</label><input id="vup" type="number" value="'+V.up+'"></div></div><p class="mute">Talwind aus: Richtung, aus der der Wind tagsüber taleinwärts kommt. Im Inntal bei Oberaudorf etwa 20° (Nordnordost).</p><details><summary class="small">Tal aus der Liste wählen</summary>'+(()=>{obState.vals=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km);return obState.vals.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b> <span class="mute">'+r0(v.km)+' km</span></div></button>').join('')})()+'</details></div>'+
   '<div class="card"><h3>Deine Grenzwerte</h3>'+[['launchWind','Startwind (km/h)'],['upperWind','Wind auf 3.000 m (km/h)'],['leeUpper','Lee: Wind von hinten über dem Grat (km/h)'],['gustSpread','Böenabstand (km/h)'],['foehnHpa','Föhn Bozen–Innsbruck (hPa)'],['cloudLow','Tiefe Wolken (%)']].map(([k,t])=>'<label for="l_'+k+'">'+t+'</label><input id="l_'+k+'" type="number" value="'+L[k]+'">').join('')+'</div>'+
   '<div class="card"><h3>Wettermodell</h3><p class="small">Gerechnet wird mit ICON-D2 des DWD (2 km), übermorgen mit ICON-EU. Das Schweizer ICON-CH1 (1 km) erscheint als zweite Meinung beim Startplatz.</p><label style="display:flex;gap:8px;align-items:center"><input id="ch1" type="checkbox"'+(S.ch1?' checked':'')+' style="width:auto"> Startwind, Böen und tiefe Wolken aus ICON-CH1 nehmen</label></div>'+
   '<div class="card"><h3>Groundhandling-Plätze</h3><p class="small">Eine Zeile pro Platz: Name; Breite; Länge. Die Koordinaten sind vorbelegt und nur ungefähr, prüf sie auf der Karte.</p><textarea id="ghsp" rows="5" style="font-family:ui-monospace,monospace;font-size:13px">'+esc(ghSpots().map(x=>x.name+'; '+x.lat+'; '+x.lon).join('\n'))+'</textarea></div>'+
   '<div class="card"><h3>Paraglidable</h3><p class="small">Dein API-Schlüssel gilt für bis zu 10 Spots, die du auf <a href="https://paraglidable.com/?api" target="_blank" rel="noopener">paraglidable.com</a> auf der Karte anlegst. Der Schlüssel bleibt nur in dieser App auf diesem Gerät.</p><label for="pgk">API-Schlüssel</label><input id="pgk" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(S.pgKey||'')+'"></div>'+
   '<p><button class="btn" data-act="saveset">Speichern und neu laden</button></p>'+
   '<div class="card small"><h3>Woher die Daten kommen</h3><p>Wetter: ICON-D2 und ICON-EU des DWD, ICON-CH1 von MeteoSchweiz, über <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Flugwahrscheinlichkeit: <a href="https://paraglidable.com/" target="_blank" rel="noopener">Paraglidable</a>. Startplätze: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL). Text: Deutscher Wetterdienst. Ländergrenzen: Natural Earth.</p>'+
+  '<h3>Datenschutz</h3><p>'+esc(PRIV)+'</p><p><b>Lernbegleiter, keine Flugfreigabe.</b> Ob du fliegst, entscheidest du am Start.</p>'+
+  '<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ghost" data-act="feedback">Rückmeldung geben</button><span class="mute">Version '+APPVER+'</span></p>'+
   '<p>Startplätze: '+(S.sitesAt?esc(S.sites.length+' im Umkreis aus OpenStreetMap, Stand '+S.sitesAt):'nur Hochries und Kössen (Umkreissuche nicht erreichbar)')+'</p></div>';
 }
 
@@ -1717,6 +1719,127 @@ async function resolveTips(){
  save(); return true;
 }
 
+/* ---------- Luftmassen: Rückwärtsbahn in 1.500 m, Eigenschaften, DWD-Gegenprobe ---------- */
+const APPVER='2026-12-20';
+const T850CLIM=[-4,-4,-2,1,5,9,11,11,8,4,0,-3];
+async function fetchTraj(){
+ const vs=['wind_speed_850hPa','wind_direction_850hPa','temperature_850hPa','relative_humidity_850hPa'];
+ const j=await omGet('https://api.open-meteo.com/v1/forecast?latitude='+GRID.map(p=>p.lat).join(',')+'&longitude='+GRID.map(p=>p.lon).join(',')+'&hourly='+vs.join(',')+'&models=icon_seamless&past_days=2&forecast_days=1&timezone=Europe%2FBerlin');
+ const G=j.map((g,i)=>({...GRID[i],ws:g.hourly.wind_speed_850hPa,wd:g.hourly.wind_direction_850hPa,T:g.hourly.temperature_850hPa,rh:g.hourly.relative_humidity_850hPa}));
+ return trajFrom(G,j[0].hourly.time);
+}
+function gridAt(G,lat,lon,i,key){
+ const la0=Math.floor((lat-36)/4)*4+36, lo0=Math.floor((lon+14)/4)*4-14; if(la0<36||la0>60||lo0<-14||lo0>28) return null;
+ const g=(a,b)=>G.find(p=>p.lat===a&&p.lon===b), c=[g(la0,lo0),g(la0,lo0+4),g(la0+4,lo0),g(la0+4,lo0+4)]; if(c.some(x=>!x)) return null;
+ const u=(lon-lo0)/4, v=(lat-la0)/4, w=[(1-u)*(1-v),u*(1-v),(1-u)*v,u*v];
+ if(key==='uv'){let U=0,V=0;for(let k=0;k<4;k++){const s=c[k].ws[i],d=c[k].wd[i];if(s==null||d==null)return null;U+=w[k]*-s*Math.sin(d*Math.PI/180);V+=w[k]*-s*Math.cos(d*Math.PI/180)}return [U,V]}
+ let s=0;for(let k=0;k<4;k++){const x=c[k][key][i];if(x==null)return null;s+=w[k]*x}return s;
+}
+function trajFrom(G,time){
+ const i0=time.indexOf(dayKey()+'T12:00'); if(i0<48) return null;
+ let p={lat:S.home.lat,lon:S.home.lon}; const path=[{...p,h:0}]; let out=false;
+ for(let h=1;h<=48;h++){const uv=gridAt(G,p.lat,p.lon,i0-h+1,'uv'); if(!uv){out=true;break}
+  p={lat:p.lat-uv[1]/111.2,lon:p.lon-uv[0]/(111.2*Math.cos(p.lat*Math.PI/180))}; path.push({...p,h})}
+ const T=gridAt(G,S.home.lat,S.home.lon,i0,'T'), rhs=[];for(let i=i0-12;i<=i0;i++){const r=gridAt(G,S.home.lat,S.home.lon,i,'rh');if(r!=null)rhs.push(r)}
+ return {path,out,T,rh:rhs.length?rhs.reduce((s,x)=>s+x,0)/rhs.length:null};
+}
+const regOf=p=>REGIONS.reduce((x,r)=>{const d=distKm(p,{lat:r[1],lon:r[2]});return !x||d<x.d?{n:r[0],d}:x},null);
+const MEDS=new Set(['dem Mittelmeer','der Adria','Norditalien']);
+const AMNAME={mittelmeer:'Mittelmeerluft',suedwest:'warme Luft aus Südwesten',suedost:'warme Festlandsluft aus Südosten',atlantik:'Atlantikluft',polmar:'Meeresluft aus dem Norden',polkont:'kalte Festlandsluft aus dem Norden',ost:'Festlandsluft aus dem Osten',lokal:'alte Luft, die schon länger über uns liegt'};
+const AMHEAD={mittelmeer:'Mittelmeerluft über dir',suedwest:'Warme Luft aus Südwesten',suedost:'Warme Luft aus Südosten',atlantik:'Atlantikluft über dir',polmar:'Meeresluft aus dem Norden',polkont:'Kalte Luft aus dem Norden',ost:'Festlandsluft aus dem Osten',lokal:'Die Luft bleibt liegen'};
+const AMEXP={mittelmeer:[1,1],suedwest:[1,-1],suedost:[1,-1],atlantik:[0,1],polmar:[-1,1],polkont:[-1,-1],ost:[0,-1],lokal:[0,0]};
+const AMMEAN={
+ mittelmeer:['Mild und feucht. Oft Hochnebel im Tal oder Stau mit Wolken am Alpenrand, Thermik kaum.','Feuchtwarm und oft labil: tiefe Basis, viel Dunst, am Nachmittag sind Gewitter möglich.'],
+ suedwest:['Mild, aber trocken. Oft Föhn oder klare Luft über einer kalten Talschicht.','Warm und trocken: dunstig, eher stabil, die Thermik geht spät los, reicht dann aber hoch.'],
+ suedost:['Trockene Luft vom Balkan. Klar, im Tal oft kalt und neblig.','Warme, trockene Festlandsluft: dunstig, oft Blauthermik, Inversionen in der Höhe.'],
+ atlantik:['Mild und feucht, wechselhaft. Viele Wolken, zeitweise Regen.','Wechselhaft: Wolken, mal Schauer, mal Lücken. Thermik mäßig, Basis eher tief.'],
+ polmar:['Kalte, feuchte Luft: Schneeschauer, dazwischen sehr klare Sicht.','Kalte, feuchte Luft über warmem Boden ist labil: kräftige Thermik, Quellwolken bis Schauer, glasklare Sicht.'],
+ polkont:['Trockene Kaltluft: klar und sehr kalt, im Tal oft eine kräftige Inversion.','Kühle, trockene Luft: klar, oft blau oder mit hoher Basis, die Thermik ist gut, aber ruppig.'],
+ ost:['Trockene Festlandsluft: klar und kalt, unten oft Hochnebel.','Trockene Festlandsluft: gute Sicht, oft blau mit hoher Basis. Ostwind macht die Bärte zerrissen.'],
+ lokal:['Im Hoch altert die Luft: Sie sinkt ab, wird stabiler, im Tal sammeln sich Kälte und Dunst.','Im Hoch altert die Luft: Sie sinkt ab und wird von Tag zu Tag stabiler und dunstiger.']};
+const DWDK=[[/mittelmeer|subtropisch/i,'mittelmeer'],[/meeresluft|maritim|atlantik/i,'maritim'],[/polarluft|arktisch|kaltluft|kalte luft|kältere luft/i,'kalt'],[/festlandsluft|kontinental/i,'kontinental'],[/warmluft|milde luft|mildere luft|warme luft|wärmere luft/i,'warm']];
+const DWDEXP={mittelmeer:['mittelmeer','warm','maritim'],suedwest:['warm'],suedost:['warm','kontinental'],atlantik:['maritim','warm'],polmar:['maritim','kalt'],polkont:['kalt','kontinental'],ost:['kontinental','kalt'],lokal:[]};
+const DWDNOT={warm:'kalt',kalt:'warm',maritim:'kontinental',kontinental:'maritim',mittelmeer:'kalt'};
+function dwdAir(txt){
+ if(!txt) return null; const sents=txt.replace(/\s+/g,' ').split(/(?<=[.!?])\s+/), kinds=new Set(); let quote=null;
+ for(const s of sents) for(const [re,k] of DWDK){const m=s.match(re); if(m){kinds.add(k); if(!quote){const w=s.split(' '), at=w.findIndex(x=>re.test(x)); quote=w.slice(Math.max(0,at-3),at+3).join(' ').replace(/[.,;:]$/,'')}}}
+ return kinds.size?{kinds:[...kinds],quote}:null;
+}
+function airStory(){
+ const T=D?.traj; if(!T||T.path.length<6) return null;
+ const home=T.path[0], end=T.path.at(-1), mid=T.path[Math.min(24,T.path.length-1)];
+ let len=0;for(let i=1;i<T.path.length;i++)len+=distKm(T.path[i-1],T.path[i]);
+ const far=distKm(home,end), b=bear(home,end), mon=new Date().getMonth(), summer=mon>=3&&mon<=8;
+ const r48=regOf(end), r24=regOf(mid);
+ let cls;
+ if(far<350) cls='lokal';
+ else if(b>=135&&b<225) cls=MEDS.has(r48.n)||MEDS.has(r24.n)?'mittelmeer':b>=180?'suedwest':'suedost';
+ else if(b>=225&&b<290) cls='atlantik';
+ else if(b>=290||b<30) cls=SEA.has(r48.n)?'polmar':'polkont';
+ else cls='ost';
+ const anom=T.T!=null?T.T-T850CLIM[mon]:null, w=anom==null?0:anom>2.5?1:anom<-2.5?-1:0, m=T.rh==null?0:T.rh>=70?1:T.rh<=45?-1:0, ex=AMEXP[cls];
+ const clash=[[ex[0],w],[ex[1],m]].filter(([e,o])=>e&&o&&e!==o).length, hits=[[ex[0],w],[ex[1],m]].filter(([e,o])=>e&&o&&e===o).length;
+ const loopy=len>0&&far/len<.45&&cls!=='lokal';
+ const mn=new Date().toLocaleDateString('de-DE',{month:'long'});
+ let p1=cls==='lokal'?'In den letzten zwei Tagen ist die Luft in 1.500 m kaum vorangekommen, keine '+r50(Math.max(far,50))+' km.'
+  :'Vor zwei Tagen war die Luft in 1.500 m Höhe '+(T.out?'noch weiter draußen, jenseits von ':'noch über ')+r48.n+(r24.n!==r48.n&&distKm(mid,home)>250?', gestern über '+r24.n:'')+'.'+(loopy?' Sie ist dabei einen großen Bogen gefahren.':'');
+ const wt=anom==null?'':(Math.abs(anom)<1.5?'etwa so warm wie im '+mn+' üblich':r0(Math.abs(anom))+' Grad '+(anom>0?'wärmer':'kälter')+' als im '+mn+' üblich');
+ const mt=T.rh==null?'':(m>0?'feucht':m<0?'trocken':'mäßig feucht')+' ('+r0(T.rh)+' % relative Feuchte)';
+ const p2=T.T!=null?'Heute hat sie über dir '+r0(T.T)+' °C, '+wt+(mt?', und sie ist '+mt:'')+'.':'';
+ const why=clash?(ex[1]&&m&&ex[1]!==m?(m>0?'Für diese Herkunft ist sie erstaunlich feucht.':'Für diese Herkunft ist sie erstaunlich trocken.'):(w>0?'Für diese Herkunft ist sie erstaunlich warm.':'Für diese Herkunft ist sie erstaunlich kalt.'))+' Vielleicht hat sie sich unterwegs verändert, oder sie ist über einer anderen Schicht hergezogen. Schau heute, was sich zeigt.':'';
+ const p3=cls==='lokal'?'':clash?'Das passt nicht recht zu '+AMNAME[cls]+'. '+why:hits?'Herkunft und Eigenschaften passen zusammen: '+AMNAME[cls]+'.':'Das spricht für '+AMNAME[cls]+', die Eigenschaften sind aber nicht eindeutig.';
+ const dw=dwdAir(D.dwd); let p4='';
+ if(dw){const ok=dw.kinds.some(k=>DWDEXP[cls].includes(k)), no=dw.kinds.some(k=>DWDEXP[cls].includes(DWDNOT[k]));p4='Der DWD schreibt von „'+dw.quote+'“. '+(ok&&!no?'Das passt dazu.':no&&!ok?'Das sieht er also etwas anders als die Rechnung hier.':'Vergleich selbst.')}
+ return {cls,head:clash?'Woher kommt die Luft?':AMHEAD[cls],txt:[p1,p2,p3,p4].filter(Boolean).join(' '),mean:AMMEAN[cls][summer?1:0],sure:!clash&&!loopy};
+}
+function trajSVG(day){
+ const T=D?.traj; if(!T||day!==dayKey()||T.path.length<6) return '';
+ const pts=T.path.map(p=>px(p.lat,p.lon)), d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+ const mk=(i,t)=>{const q=pts[Math.min(i,pts.length-1)];return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3.5" fill="#1d2833"/><text x="'+(q[0]+5).toFixed(1)+'" y="'+(q[1]-5).toFixed(1)+'" font-size="10" font-weight="700" fill="#1d2833" stroke="#fff" stroke-width="2.5" paint-order="stroke">'+t+'</text>'};
+ return '<path d="'+d+'" fill="none" stroke="#1d2833" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round"/>'+(pts.length>24?mk(24,'gestern'):'')+mk(48,'vor 2 Tagen');
+}
+function demoTraj(){const path=[];for(let h=0;h<=48;h++)path.push({lat:S.home.lat-h*0.11,lon:S.home.lon+h*0.04-Math.sin(h/10)*0.3,h});return {path,out:false,T:3,rh:78}}
+
+/* ---------- Ersteinstieg ---------- */
+const VALLEYS=[['Inntal bei Oberaudorf',47.648,12.172,20],['Inntal bei Innsbruck',47.27,11.40,75],['Isartal bei Lenggries',47.68,11.57,0],['Loisachtal bei Garmisch',47.49,11.10,20],['Achental bei Unterwössen',47.73,12.46,0],['Saalachtal bei Bad Reichenhall',47.72,12.88,10],['Salzachtal bei Golling',47.60,13.17,0],['Illertal bei Sonthofen',47.51,10.28,0],['Lechtal bei Reutte',47.49,10.72,30],['Zillertal bei Mayrhofen',47.17,11.86,0],['Ennstal bei Schladming',47.39,13.69,90],['Rheintal bei Chur',46.85,9.53,0]];
+let obState={step:0,hits:null,q:'',busy:false,err:''};
+async function geoSearch(q){const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=de&format=json')).json();return (j.results||[]).map(r=>({name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),info:[r.admin1,r.country].filter(Boolean).join(', ')}))}
+const PRIV='Deine Beobachtungen, Fotos und Flüge bleiben in diesem Browser, es gibt kein Konto und kein Tracking. Für die Wetterdaten schickt die App die Koordinaten deines Orts, deines Tals und der Startplätze an Open-Meteo und Bright Sky (Daten des DWD), und nur wenn du einen Schlüssel einträgst, auch an Paraglidable. Die App liegt auf GitHub Pages, dort wird wie bei jeder Website deine IP-Adresse kurz gespeichert.';
+function vStart(){
+ const s=obState;
+ let h='<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(70vw,280px);border-radius:16px"></div>';
+ if(s.step===0){
+  h+='<div class="card"><h2 style="margin-top:0">Wo bist du zu Hause?</h2><p class="small">Von hier aus erzählt die App jeden Tag das Wetter und sucht Startplätze im Umkreis.</p><label for="obq">Ort suchen</label><input id="obq" value="'+esc(s.q)+'" placeholder="z. B. Rosenheim" autocomplete="off"><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="obsearch">Suchen</button><button class="btn ghost" data-act="obgps">Mein Standort</button></p>'+(s.busy?'<p class="mute">Suche …</p>':'')+(s.err?'<p class="small">'+esc(s.err)+'</p>':'')+
+   (s.hits?s.hits.map((r,i)=>'<button class="fcard" data-obpick="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(r.name)+'</b><br><span class="mute">'+esc(r.info)+'</span></div></button>').join('')||'<p class="small">Nichts gefunden. Versuch einen größeren Ort in der Nähe.</p>':'')+'</div>';
+ } else if(s.step===1){
+  const V=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km).slice(0,4);
+  h+='<div class="card"><h2 style="margin-top:0">Welches Tal beobachtest du?</h2><p class="small">Am Talwind lernst du, wie die Sonne die Luft in Bewegung bringt. Nimm ein Tal, in das du schauen kannst oder in dem du oft fliegst.</p>'+
+   V.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b><br><span class="mute">'+r0(v.km)+' km von '+esc(S.home.name)+'</span></div></button>').join('')+
+   '<p class="mute">Kein passendes Tal dabei? Nimm das nächste und trag dein Tal später unter „Mehr“ ein.</p></div>';
+  s.vals=V;
+ } else {
+  h+='<div class="card"><h2 style="margin-top:0">Noch zwei Dinge</h2><p><b>Die App ist ein Lernbegleiter, keine Flugfreigabe.</b> Farben und Vorschläge zeigen, was die Wettermodelle rechnen. Ob du fliegst, entscheidest du am Start, mit Blick auf Wind, Himmel und dein Können.</p><p class="small">'+esc(PRIV)+'</p><p><button class="cta" data-act="obdone">Los geht’s</button></p></div>';
+ }
+ return h+'<p class="mute" style="text-align:center">Version '+APPVER+'</p>';
+}
+
+/* ---------- Rückmeldung ---------- */
+async function feedback(){
+ const t='Rückmeldung zu Himmelspur\nVersion: '+APPVER+'\nAnsicht: '+view+'\nGerät: '+navigator.userAgent.replace(/\s*\(KHTML.*$/,'')+'\nDatum: '+new Date().toLocaleString('de-DE')+'\n\nWas ist dir aufgefallen?\n';
+ try{if(navigator.share){await navigator.share({title:'Rückmeldung Himmelspur',text:t});return}}catch(x){if(x.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t);alert('Text kopiert. Schick ihn per Nachricht oder Mail an den, der dir die App gegeben hat.')}catch(x){prompt('Kopier diesen Text für deine Rückmeldung:',t)}
+}
+const UNCLEAR='Kann ich nicht beurteilen', OTHER='Sieht anders aus';
+function obsVerdict(R,T,e){
+ const b=t=>'<p style="margin:0 0 8px;font-weight:700">'+t+'</p>';
+ if(R.found.includes(UNCLEAR)) return b('👀 Kein Problem. Hier steht, was das Modell rechnet. Schau später noch einmal hin, vielleicht wird es dann klarer.');
+ const own=R.found.filter(x=>x!==OTHER);
+ if(!own.length) return b('📝 Du siehst etwas anderes als die Vorschläge. Gerade solche Beobachtungen sind wertvoll. Beschreib im letzten Kapitel in einem Satz, was du siehst.');
+ if(e==null) return b('📝 Hier misst nur dein Blick, das Modell kennt die Antwort nicht. Schreib im letzten Kapitel einen Satz dazu, dann kannst du morgen vergleichen.');
+ if(R.found.includes(T.seen[e])) return b(R.sure==='vermutet'?'🎯 Passt zu dem, was das Modell rechnet. Du warst dir nicht ganz sicher, schau später noch einmal hin.':'🎯 Passt zu dem, was das Modell rechnet. Bleib trotzdem dran: Hält es den ganzen Tag?');
+ return b('🤔 Spannend: Das Modell rechnete eher mit „'+esc(T.seen[e])+'“. Wer liegt richtig? Schau später noch einmal hin. Genau an solchen Stellen lernst du am meisten.');
+}
+
 /* ---------- Ereignisse ---------- */
 const num=id=>{const e=$(id);return e?+String(e.value).replace(',','.'):NaN};
 document.addEventListener('click',e=>{
@@ -1734,7 +1857,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.guess){R.guess=b.dataset.guess;save();show('heute');return}
  if(b.dataset.seen){R.seen=b.dataset.seen;try{R.model=resolveText(R.topic,signals(dayKey()))}catch(x){}S.history=S.history.filter(x=>x.day!==dayKey());S.history.push({day:dayKey(),topic:R.topic});save();show('heute');return}
  if(b.dataset.topic){if(R.found?.length) return;R.topic=b.dataset.topic;R.guess=null;R.peek=false;save();show('heute');scrollTo(0,0);return}
- if(b.dataset.find){const f=b.dataset.find;R.found=R.found||[];R.found=R.found.includes(f)?R.found.filter(x=>x!==f):[...R.found,f];R.seen=R.found.join(', ')||null;
+ if(b.dataset.sure){R.sure=b.dataset.sure;save();show('heute');scrollTo(0,y);return}
+ if(b.dataset.find){const f=b.dataset.find;R.found=R.found||[];if(f===UNCLEAR)R.found=R.found.includes(f)?[]:[f];else{R.found=R.found.includes(f)?R.found.filter(x=>x!==f):[...R.found.filter(x=>x!==UNCLEAR),f]}R.seen=R.found.join(', ')||null;
   try{R.model=resolveText(R.topic,signals(dayKey()))}catch(x){}S.history=S.history.filter(x=>x.day!==dayKey());if(R.found.length)S.history.push({day:dayKey(),topic:R.topic});save();show('heute');scrollTo(0,y);
   const rv=$('#reveal');if(rv&&R.found.length===1&&!R.found.includes(null))setTimeout(()=>rv.scrollIntoView({behavior:'smooth',block:'center'}),120);return}
  if(b.dataset.btopic!=null){bartTopic=b.dataset.btopic||null;const sec=b.closest('.ch'),i=[...document.querySelectorAll('.ch')].indexOf(sec);show('baerte');document.querySelectorAll('.ch')[i]?.scrollIntoView();return}
@@ -1743,7 +1867,14 @@ document.addEventListener('click',e=>{
  if(b.dataset.step!=null){R.steps[b.dataset.step]=b.dataset.val;save();show('heute');scrollTo(0,y);return}
  if(b.dataset.map!=null){mapDay=+b.dataset.map;show('heute');scrollTo(0,y);return}
  if(b.dataset.fday){fday=+b.dataset.fday;show('fliegen');return}
+ if(b.dataset.obpick){const r=obState.hits[+b.dataset.obpick];S.home={name:r.name,lat:r.lat,lon:r.lon};S.sites=null;S.sitesAt=null;if(view==='mehr'){obState.hits=null;save();load();show('mehr');return}obState.step=1;save();show(view);scrollTo(0,0);return}
+ if(b.dataset.obvalley){const v=obState.vals[+b.dataset.obvalley];S.valley={name:v.n,lat:v.lat,lon:v.lon,up:v.up};save();if(view==='start'){obState.step=2;show('start')}else{load();show('mehr')}scrollTo(0,0);return}
  const a=b.dataset.act;
+ if(a==='obsearch'){const q=($('#obq')?.value||'').trim();if(!q)return;obState={...obState,q,busy:true,err:'',hits:null};show(view);geoSearch(q).then(h=>{obState.hits=h;obState.busy=false;show(view)}).catch(()=>{obState.busy=false;obState.err='Die Ortssuche ist gerade nicht erreichbar.';show(view)});return}
+ if(a==='obsearch2'){const q=($('#hn')?.value||'').trim();if(!q)return;geoSearch(q).then(h=>{obState.hits=h;show('mehr')}).catch(()=>alert('Die Ortssuche ist gerade nicht erreichbar.'));return}
+ if(a==='obgps'&&navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{S.home={name:'Mein Standort',lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};S.sites=null;S.sitesAt=null;obState.step=1;save();show(view)},()=>{obState.err='Standort nicht verfügbar. Such deinen Ort lieber über den Namen.';show(view)});return}
+ if(a==='obdone'){S.homeSet=true;save();obState={step:0,hits:null,q:'',busy:false,err:''};D=null;show('heute');scrollTo(0,0);load();return}
+ if(a==='feedback'){feedback();return}
  if(a==='reload') load();
  if(a==='ghreload'){GH=null;show('ground')}
  if(a==='ghstart'){const day=dayKey(addDays(new Date(),ghDay));let best=null;try{best=GH&&!GH.err?GH.map(s=>({s,w:ghWindow(s,day).best})).filter(x=>x.w).sort((x,y)=>y.w.ideal-x.w.ideal)[0]:null}catch(x){}
@@ -1765,6 +1896,7 @@ document.addEventListener('click',e=>{
   {const L=($('#ghsp')?.value||'').split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(x=>x.length>=3&&isFinite(+x[1])&&isFinite(+x[2])&&+x[1]).map(x=>({name:x[0],lat:+x[1],lon:+x[2]}));if(L.length){S.ghSpots=L;GH=null}}
   save();load();show('heute');scrollTo(0,0)}
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='obq'&&e.key==='Enter'){e.preventDefault();document.querySelector('[data-act=obsearch]')?.click()}});
 document.addEventListener('change',async e=>{
  if(e.target.id==='igc'&&e.target.files.length){const lab=e.target.closest('label');if(lab)lab.firstChild.textContent='Flug wird gelesen … ';const r=await importIGC([...e.target.files]);if(r.last)openFlight(r.last);else{alert('In der Datei wurde kein Flug erkannt. Ist es eine IGC-Datei?');show('training')}}
  if(e.target.id==='snap'&&e.target.files[0]){const y=scrollY;try{const b=await shrink(e.target.files[0]);const k=dayKey();const ph=await PDB.get(k);ph.push({t:Date.now(),b});await PDB.put(k,ph.slice(-6));show('heute');scrollTo(0,y)}catch(x){alert('Foto konnte nicht gespeichert werden.')}}
@@ -1776,7 +1908,7 @@ async function load(){
  if(!ghSess&&S.ghCur&&S.ghCur.date===dayKey()) ghSess=S.ghCur;
  err='';
  try{
-  let sites=SEED.map(s=>({...s,km:distKm(S.home,s)}));
+  let sites=SEED.map(s=>({...s,km:distKm(S.home,s)})).filter(s=>DEMO||s.km<=S.radius);
   if(!DEMO){
    if(!S.sites||S.sitesAt!==dayKey()){try{S.sites=await fetchSites(S.home,S.radius);S.sitesAt=dayKey();save()}catch(x){S.sites=null}}
    if(S.sites?.length){const rest=S.sites.filter(p=>!sites.some(s=>distKm(s,p)<1.5)).sort((a,b)=>a.km-b.km);const near=[...rest.filter(p=>p.dirs?.length).slice(0,11),...rest.filter(p=>!p.dirs?.length).slice(0,3)];sites=[...sites,...near]}
@@ -1785,9 +1917,10 @@ async function load(){
   if(!DEMO) try{await addCH1(pts,sites)}catch(x){}
   sites.forEach((s,i)=>{if(s.alt==null) s.alt=pts[NSITE+i]?.z0});
   D={pts,sites,europe:null,at:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),dwd:null};
-  if(DEMO){D.mods=demoModels();D.pg={[dayKey()]:[{name:'Hochries',fly:.72},{name:'Brauneck',fly:.41},{name:'Wank',fly:.18}],[dayKey(addDays(new Date(),1))]:[{name:'Hochries',fly:.35},{name:'Brauneck',fly:.55}]};D.europe=demoEurope();D.dwd='Demodaten: Ein Hoch über Frankreich bestimmt das Wetter. Über dem Nordmeer liegt ein Tief, dessen Kaltfront übermorgen die Alpen erreicht.'}
+  if(DEMO){D.traj=demoTraj();D.mods=demoModels();D.pg={[dayKey()]:[{name:'Hochries',fly:.72},{name:'Brauneck',fly:.41},{name:'Wank',fly:.18}],[dayKey(addDays(new Date(),1))]:[{name:'Hochries',fly:.35},{name:'Brauneck',fly:.55}]};D.europe=demoEurope();D.dwd='Demodaten: Ein Hoch über Frankreich bestimmt das Wetter. Über dem Nordmeer liegt ein Tief, dessen Kaltfront übermorgen die Alpen erreicht.'}
   else{
    if(S.pgKey) fetchPG().then(x=>{D.pg=x;D.pgErr=null;if(view==='fliegen'||view==='heute'){const y=scrollY;show(view);scrollTo(0,y)}}).catch(e=>{D.pgErr=String(e.message||e).includes('unknown key')?'Schlüssel unbekannt':'nicht erreichbar'});
+   fetchTraj().then(T=>{D.traj=T;if(view==='heute'){const y=scrollY;show('heute');scrollTo(0,y)}}).catch(()=>{});
    fetchModels().then(M=>{D.mods=M;if(view==='heute'){const y=scrollY;show('heute');scrollTo(0,y)}}).catch(()=>{D.modsErr=1;if(view==='heute'){const y=scrollY;show('heute');scrollTo(0,y)}});
    resolveTips().then(ch=>{if(ch&&view==='heute'){const y=scrollY;show('heute');scrollTo(0,y)}}).catch(()=>{});
    fetchEurope().then(E=>{D.europe=E;if(view==='heute'){const y=scrollY;show('heute');scrollTo(0,y)}}).catch(()=>{});
@@ -1796,7 +1929,8 @@ async function load(){
  }catch(x){err=x.message||'Verbindung fehlgeschlagen.';D=null}
  show(view);
 }
-show('heute');load();
+if(!S.homeSet&&!DEMO) show('start'); else show('heute');
+load();
 }
 </script>
 </body>
