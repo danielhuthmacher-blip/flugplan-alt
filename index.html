@@ -1772,7 +1772,10 @@ function airStory(){
  const far=distKm(home,end), b=bear(home,end), mon=new Date().getMonth(), summer=mon>=3&&mon<=8;
  const r48=regOf(end), r24=regOf(mid);
  let cls;
+ const onMed=MEDS.has(r24.n)||MEDS.has(r48.n);
  if(far<350) cls='lokal';
+ else if(onMed&&b>=100&&b<270) cls='mittelmeer';
+ else if(r48.n==='Spanien'&&b>=180&&b<270) cls='suedwest';
  else if(b>=135&&b<225) cls=MEDS.has(r48.n)||MEDS.has(r24.n)?'mittelmeer':b>=180?'suedwest':'suedost';
  else if(b>=225&&b<290) cls='atlantik';
  else if(b>=290||b<30) cls=SEA.has(r48.n)?'polmar':'polkont';
