@@ -289,6 +289,23 @@ function demoEurope(){
 }
 function demoData(){return [demoPoint(480,0),demoPoint(260,0.4),demoPoint(580,0),demoPoint(480,0,true),demoPoint(1520,0),demoPoint(1500,0.2)]}
 
+
+/* ---------- Region: Alpennordseite, Alpensüdseite, Flachland ---------- */
+const RIDGE=[[5.5,45.9],[7,46.2],[8,46.5],[9,46.6],[10,46.7],[10.5,46.85],[11.5,47.0],[12.5,47.1],[13.5,47.1],[14.5,47.3],[16.5,47.5]];
+function ridgeLat(lon){for(let i=1;i<RIDGE.length;i++){const [a,la]=RIDGE[i-1],[b,lb]=RIDGE[i];if(lon<=b)return la+(lb-la)*Math.max(0,(lon-a)/(b-a))}return RIDGE.at(-1)[1]}
+function REG(){const {lat,lon}=S.home;if(lon<5.5||lon>16.5)return 'flach';const r=ridgeLat(lon);if(lat<r-0.05)return lat<r-2.2?'flach':'sued';return lat>r+1.3?'flach':'nord'}
+const fdR=g=>REG()==='sued'?-g.fd:g.fd;
+const BRIDGE_R={sued:{'ruhig>foehn':'Das Hoch zieht ab, nördlich der Alpen staut sich Luft. Auf deiner Seite kommt Nordföhn an.','front>foehn':'Hinter der Front strömt Luft von Norden über die Alpen. Bei dir kommt sie als Nordföhn an: klar, trocken und böig.','foehn>regen':'Der Nordföhn ist vorbei, jetzt kommt feuchte Luft von Süden, und an den Bergen staut sich Regen.','foehn>front':'Nach dem Nordföhn nähert sich die nächste Front.','inversion>foehn':'Der Nordföhn räumt die kalte, dunstige Luft aus der Ebene. Die Sicht wird klar.','nebel>foehn':'Der Nordföhn kommt, und mit ihm meist das Ende des Nebels in der Ebene.','foehn>nebel':'Der Nordföhn ist vorbei. In der windstillen Nacht hat sich in der Ebene wieder Nebel gebildet.','foehn>inversion':'Der Nordföhn hat nachgelassen. In der Ebene sammelt sich wieder kalte, dunstige Luft.','foehn>talwind':'Der Nordföhn ist vorbei. Jetzt bestimmt wieder die Sonne den Wind, der Talwind zieht in die Täler hinein.','talwind>foehn':'Gestern Talwind, heute Nordföhn. Die Strömung aus Norden hat das Kommando übernommen.','gewitter>foehn':'Nach den Gewittern dreht die Strömung auf Nord, und Nordföhn setzt ein. Die Luft wird klar und trocken.','foehn>gewitter':'Der Nordföhn ist vorbei, feuchte Luft aus der Ebene kommt zurück. Mit der Sonne reicht das für Gewitter.',}};
+const TURN_R={sued:{'ruhig>foehn':'Das Hoch zog ab, im Norden staute sich Luft, und auf der Südseite kam Nordföhn an.','front>foehn':'Hinter der Front strömte Luft von Norden über die Alpen und kam als Nordföhn an.','foehn>regen':'Der Nordföhn endete, feuchte Luft kam von Süden und staute sich mit Regen an den Bergen.','foehn>front':'Nach dem Nordföhn näherte sich die nächste Front.','inversion>foehn':'Der Nordföhn räumte die kalte, dunstige Luft aus der Ebene.','nebel>foehn':'Der Nordföhn kam und beendete den Nebel in der Ebene.','foehn>nebel':'Nach dem Nordföhn bildete sich in der Ebene wieder Nebel.','foehn>inversion':'Der Nordföhn ließ nach, und in der Ebene sammelte sich wieder kalte Luft.','foehn>talwind':'Der Nordföhn endete, und der Talwind zog wieder in die Täler hinein.','talwind>foehn':'Die Strömung aus Norden übernahm, und aus dem Talwindtag wurde Nordföhn.','gewitter>foehn':'Nach den Gewittern drehte die Strömung auf Nord, und Nordföhn räumte die Luft aus.','foehn>gewitter':'Nach dem Nordföhn kam feuchte Luft zurück, und es bildeten sich Gewitter.',}};
+const LOOK_R={sued:{foehn:'Schau nach Norden zum Alpenhauptkamm: Hängt dort eine Wolkenwand (Föhnmauer)? Wie klar ist die Sicht hinaus in die Ebene? Kommt der Wind böig aus Norden?'},
+ flach:{foehn:'Schau nach Süden: Ist der Himmel über dem Alpenrand auffallend klar, oder liegt dort eine Wolkenkante? Ist es milder als gestern, und kommt der Wind aus Süd?'}};
+function flatChapter(g){const th=g.th, w=g.w15;
+ return '<section class="ch" style="--c1:#13806e;--c2:#58b88d"><div class="kick">Kapitel 4 · Vor Ort</div><h2>'+(th?'Thermik über offenem Land':'Wenig Thermik über dem Land')+'</h2><div class="panel light reveal-in"><p style="margin:0">In deiner Gegend gibt es kein großes Gebirgstal und damit keinen Talwind im alpinen Sinn. Hier arbeitet die Sonne über Feldern, Waldrändern, Ortschaften und Hangkanten. '+
+  (th?'Das Modell rechnet mittags mit Thermik bis etwa '+fmtM(th.top)+(th.cu?', Quellwolken ab etwa '+fmtM(th.base):', ohne Wolken')+'. ':'')+(w?'In 1.600 m weht es laut Modell mit '+r0(w.ws)+' km/h aus '+DIRTXT(w.wd)+'.':'')+'</p></div>'+
+  '<p class="small">Im Flachland löst sich Thermik oft dort ab, wo zwei Flächen aneinanderstoßen: dunkler Acker und Wiese, Wald und Feld, Ortsrand und Wiese. Der Wind am Boden zählt hier mehr als an einem Bergstartplatz, ob an der Winde oder am Hügel.</p>'+
+  '<p class="small">Dein Mini-Auftrag: Such dir eine solche Grenze im Gelände und schau, ob dort Vögel kreisen, Staub aufsteigt oder sich die ersten Wolken bilden.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
+}
+
 /* ---------- Meteorologie ---------- */
 function profile(h,z0){return h.lv.filter(l=>l.z>z0+30).sort((a,b)=>a.z-b.z)}
 function envLevels(h,z){
@@ -436,14 +453,14 @@ function scoreTopics(g,pure){
  const th=g.th, rec=pure?new Set():new Set(S.history.filter(x=>x.day>=dayKey(addDays(new Date(),-2))&&x.day<dayKey()).map(x=>x.topic));
  const sc={
   gewitter:(g.capeMax>=1500||(g.capeMax>=800&&g.pr>=0.3))?92:g.capeMax>=800?66:0,
-  foehn:g.fd>=S.lim.foehnHpa?88:g.fd>=2.5?58:0,
+  foehn:(()=>{const f=fdR(g),rg=REG(),w=g.w7,dirOk=w&&w.ws>=15&&(rg==='sued'?(w.wd>=280||w.wd<=60):(w.wd>=135&&w.wd<=250));if(!(dirOk||f>=6))return 0;return rg==='flach'?(f>=6?50:0):f>=S.lim.foehnHpa?88:f>=2.5?58:0})(),
   schnee:(g.pr>=0.5&&g.tMinPr<=1)?82:0,
-  front:g.trend<=-3?70:(g.trend<=-1.5&&g.highRise>30)?55:0,
+  front:g.trend<=-4.5?70:(g.trend<=-3&&g.highRise>20)?60:(g.trend<=-1.5&&g.highRise>30)?55:0,
   regen:g.pr>=1?60:g.pr>0.2?40:0,
   nebel:g.fog?72:0,
   inversion:g.lowAvg>=70?66:(g.inv&&th&&th.depth<600)?56:0,
   quellwolken:(th&&th.cu&&th.depth>=400&&g.pr<0.5)?62:0,
-  talwind:(g.sunny&&g.w15.ws<15&&g.vt)?58:0,
+  talwind:(g.sunny&&g.w15.ws<15&&g.vt&&REG()!=='flach'&&!S.valleyNone)?58:0,
   blau:(th&&!th.cu&&th.depth>=600&&g.pr<0.2)?52:0,
   wind:(g.w7&&(g.w7.ws>=30||(g.shear>=60&&g.w7.ws>=15)))?54:0,
   ruhig:30};
@@ -454,7 +471,8 @@ function resolveText(k,g){
  const th=g.th, c=x=>x.toFixed(1).replace('.',',');
  switch(k){
   case 'gewitter':return 'Das Modell rechnet am Nachmittag mit bis zu '+r50(g.capeMax)+' J/kg CAPE. Das ist die Energie, die aufsteigende Luft mitbekommt. Schießen die Quellwolken hoch und bekommen harte Ränder, siehst du diese Energie.';
-  case 'foehn':return 'Das Modell rechnet in Bozen mit '+c(g.fd)+' hPa mehr Luftdruck als in Innsbruck. Dieses Gefälle drückt die Luft über den Hauptkamm. Ab etwa 4 hPa merkt man es auf der Nordseite meist, oft zuerst oben am Berg.';
+  case 'foehn':if(REG()==='sued')return 'Das Modell rechnet in Innsbruck mit '+c(-g.fd)+' hPa mehr Luftdruck als in Bozen. Dieses Gefälle drückt die Luft von Norden über den Hauptkamm. Ab etwa 4 hPa kommt der Nordföhn meist bis an den Alpensüdrand, oft mit sehr klarer Sicht in die Ebene.';if(REG()==='flach')return 'Das Modell rechnet in Bozen mit '+c(g.fd)+' hPa mehr Luftdruck als in Innsbruck, in den Alpen weht damit Föhn. Bis ins Flachland reicht er selten. Die Luft über dir kommt aber oft aus derselben Südströmung: mild, trocken, mit weiter Sicht.';
+   return 'Das Modell rechnet in Bozen mit '+c(g.fd)+' hPa mehr Luftdruck als in Innsbruck. Dieses Gefälle drückt die Luft über den Hauptkamm. Ab etwa 4 hPa merkt man es auf der Nordseite meist, oft zuerst oben am Berg.';
   case 'schnee':return 'Das Modell legt die Nullgradgrenze mittags auf etwa '+(g.zero?fmtM(g.zero):'Talhöhe')+'. Schnee fällt meist noch ein paar hundert Meter tiefer, weil die schmelzenden Flocken die Luft um sich herum abkühlen.';
   case 'front':return 'Das Modell lässt den Druck heute um '+c(Math.abs(g.trend))+' hPa fallen. Fallender Druck und hohe Schleier sind oft die ersten Zeichen einer Front. Die Schleier bestehen aus Eis und ziehen ihr viele Stunden voraus.';
   case 'regen':return 'Das Modell rechnet mit '+c(g.pr)+' mm. '+(g.capeMax>300?'Die Luft ist etwas labil, deshalb kommt der Regen eher in Schauern, mit Lücken dazwischen.':'Die Luft ist stabil, deshalb regnet es eher gleichmäßig aus einer flachen Wolkendecke.');
@@ -645,6 +663,94 @@ const NP={gewitter:['die Gewitter','den Gewittern',1],foehn:['der Föhn','dem F�
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const TNAME={gewitter:'Gewitter',foehn:'Föhn',schnee:'Schnee',front:'Front',regen:'Regen',nebel:'Nebel',inversion:'Inversion',quellwolken:'Quellwolken',talwind:'Talwind',blau:'Blauthermik',wind:'Höhenwind',ruhig:'Hochdruck'};
 const BRIDGE={
+ 'blau>foehn':'Gestern trockene Thermik ohne Wolken, heute Föhnlage. Die großräumige Strömung hat das Kommando übernommen, oben weht es deutlich kräftiger.',
+ 'blau>front':'Nach der Blauthermik zieht laut Modell eine Front heran. Achte darauf, wann die ersten hohen Schleier den Himmel milchig machen.',
+ 'blau>gewitter':'Gestern blieb die Thermik trocken, heute ist mehr Feuchte in der Luft. Aus denselben Bärten können jetzt Türme wachsen.',
+ 'blau>inversion':'Die Thermik von gestern ist schwächer geworden. Über dem Tal hat sich eine warme Schicht gebildet, darunter sammelt sich Dunst.',
+ 'blau>nebel':'Auf den klaren Tag folgte eine klare Nacht. Der Boden ist ausgekühlt, und die feuchte Luft darüber wurde zu Nebel.',
+ 'blau>regen':'Gestern trockene Thermik, heute Regen. Feuchtere Luft hat die trockene ersetzt.',
+ 'blau>schnee':'Gestern klar, heute Schnee. Kalte, feuchte Luft ist eingeflossen.',
+ 'blau>talwind':'Der Höhenwind hat nachgelassen. Jetzt setzt sich der Wind durch, den die Sonne selbst im Tal macht.',
+ 'blau>wind':'Gestern ruhige Blauthermik, heute frischt der Wind in der Höhe auf. Dieselbe Thermik wird dadurch zerrissener.',
+ 'foehn>blau':'Der Föhn hat nachgelassen. Die Luft bleibt trocken, und die Sonne bringt Thermik ohne Wolken.',
+ 'foehn>gewitter':'Nach dem Föhn ist feuchte, labile Luft nachgerückt. Aus ihr können heute Gewitter werden.',
+ 'foehn>talwind':'Der Föhn hat nachgelassen. Jetzt bestimmt wieder die Sonne den Wind im Tal.',
+ 'foehn>wind':'Der Föhn ist schwächer geworden, oben bläst es aber weiter kräftig.',
+ 'front>blau':'Die Front ist durch, die Luft dahinter ist trocken. Thermik gibt es, Wolken kaum.',
+ 'front>gewitter':'Die Front hat feuchte Luft dagelassen, und die Sonne heizt nach. Daraus können heute Gewitter entstehen.',
+ 'front>inversion':'Nach der Front beruhigt sich das Wetter. Unten bleibt die kalte Luft liegen, darüber wird es milder.',
+ 'front>nebel':'Die Front ist abgezogen, die Nacht war klar. Die feuchte Luft am Boden ist zu Nebel geworden.',
+ 'front>talwind':'Die Front ist durch, der Druck steigt. Ohne großräumigen Wind übernimmt wieder der Talwind.',
+ 'gewitter>blau':'Die Gewitter sind abgezogen, trockenere Luft ist nachgekommen. Heute Thermik ohne Wolken.',
+ 'gewitter>foehn':'Nach den Gewittern hat sich die Strömung umgestellt. Föhn setzt ein.',
+ 'gewitter>inversion':'Die Gewitter haben kalte Luft hinterlassen, die jetzt im Tal liegt. Darüber ist es wärmer, die Luft ist stabil.',
+ 'gewitter>nebel':'Nach den Gewittern ist der Boden nass, und die Nacht war klar. Daraus ist Nebel geworden.',
+ 'gewitter>ruhig':'Die Gewitter sind vorbei, ein Hoch setzt sich durch. Die Luft wird stabiler.',
+ 'gewitter>schnee':'Hinter den Gewittern ist kalte Luft eingeflossen. In der Höhe fällt Schnee.',
+ 'gewitter>talwind':'Nach den Gewittern ist die Luft ruhiger. Heute zeigt sich wieder der Talwind.',
+ 'gewitter>wind':'Die Gewitter sind abgezogen, oben weht jetzt kräftiger Wind.',
+ 'inversion>blau':'Die warme Schicht hat sich aufgelöst oder ist höher gerückt. Die Thermik reicht heute weiter hinauf, Wolken bilden sich aber keine.',
+ 'inversion>gewitter':'Die warme Schicht hat lange gedeckelt. Jetzt ist sie weg, und die Wärme, die sich darunter gesammelt hat, kann nach oben.',
+ 'inversion>quellwolken':'Die Inversion hat sich aufgelöst. Die Thermik kommt jetzt bis zur Kondensation, und es bilden sich Quellwolken.',
+ 'inversion>regen':'Die stabile Lage ist vorbei, eine neue Luftmasse bringt Regen.',
+ 'inversion>schnee':'Die stabile Lage ist vorbei. Mit der neuen Luft fällt Schnee.',
+ 'inversion>talwind':'Die kalte Luft im Tal ist ausgeräumt. Heute kann die Sonne die Hänge heizen, und der Talwind setzt ein.',
+ 'inversion>wind':'Der Wind in der Höhe hat aufgefrischt und mischt die Luft durch. Die Inversion löst sich auf.',
+ 'nebel>blau':'Der Nebel ist weg, die Luft darüber war trocken. Heute Thermik ohne Wolken.',
+ 'nebel>gewitter':'Erst Nebel, jetzt labile Luft. Die Feuchte vom Boden steckt heute in den Quellwolken.',
+ 'nebel>quellwolken':'Der Nebel hat sich aufgelöst, und die Feuchte steigt mit der Thermik auf. Heute bilden sich Quellwolken.',
+ 'nebel>regen':'Auf den Nebel folgt Regen. Eine neue Luftmasse ist da.',
+ 'nebel>schnee':'Auf den Nebel folgt Schnee. Kalte, feuchte Luft ist da.',
+ 'nebel>talwind':'Der Nebel ist weg. Heute heizt die Sonne die Hänge, und im Tal kommt Wind auf.',
+ 'nebel>wind':'Der Wind hat den Nebel vertrieben.',
+ 'quellwolken>foehn':'Nach den Quellwolken stellt sich die Strömung um, Föhn kommt auf.',
+ 'quellwolken>inversion':'Gestern noch Quellwolken, heute deckelt eine warme Schicht. Die Luft ist stabiler geworden.',
+ 'quellwolken>nebel':'Nach dem Quellwolkentag kam eine klare Nacht. Die Feuchte am Boden wurde zu Nebel.',
+ 'quellwolken>ruhig':'Die Quellwolken bleiben heute aus. Ein Hoch drückt die Luft von oben zusammen.',
+ 'quellwolken>schnee':'Aus Quellwolken werden Schneeschauer. Kalte Luft ist eingeflossen.',
+ 'quellwolken>talwind':'Heute weniger Wolken, dafür bestimmt der Talwind den Tag.',
+ 'quellwolken>wind':'Quellwolken gibt es weiter, aber oben weht es jetzt kräftiger. Die Wolken ziehen schneller, die Bärte werden zerrissener.',
+ 'regen>foehn':'Nach dem Regen kommt Föhn. Die Strömung hat sich umgestellt.',
+ 'regen>front':'Kaum ist der Regen durch, kommt die nächste Front.',
+ 'regen>gewitter':'Nach dem Regen ist die Luft feucht und wird jetzt labil. Gewitter sind möglich.',
+ 'regen>schnee':'Aus Regen wird Schnee. Die Luft ist kälter geworden.',
+ 'regen>talwind':'Der Regen ist durch. Heute bestimmt die Sonne den Wind im Tal.',
+ 'regen>wind':'Der Regen ist vorbei, aber oben bläst es kräftig.',
+ 'ruhig>gewitter':'Das Hoch zieht ab, feuchte Luft kommt herein. Die Wärme der letzten Tage liefert die Energie für Gewitter.',
+ 'ruhig>quellwolken':'Das Hoch lockert seinen Griff. Die Thermik reicht heute bis zur Kondensation, und Quellwolken bilden sich.',
+ 'ruhig>regen':'Das Hoch ist weg, es regnet.',
+ 'ruhig>schnee':'Das Hoch ist weg, kalte Luft bringt Schnee.',
+ 'ruhig>talwind':'Das Hoch bleibt, aber die Sonne heizt die Hänge. Heute setzt der Talwind ein.',
+ 'ruhig>wind':'Das Hoch zieht ab, in der Höhe frischt der Wind auf.',
+ 'schnee>blau':'Nach dem Schnee kommt trockene Luft. Über aperen, sonnigen Hängen gibt es Thermik, Wolken kaum.',
+ 'schnee>foehn':'Nach dem Schnee kommt Föhn. Die Strömung hat sich umgestellt, die Luft wird milder.',
+ 'schnee>front':'Der Schnee ist kaum vorbei, da kommt die nächste Front.',
+ 'schnee>gewitter':'Nach dem Schnee wird die Luft labil, mit Schauern bis hin zu Gewittern.',
+ 'schnee>quellwolken':'Der Schnee ist durch, die Rückseite ist da. Kalte, labile Luft, Quellwolken und gute Sicht.',
+ 'schnee>regen':'Aus Schnee wird Regen. Mildere Luft ist eingeflossen.',
+ 'schnee>talwind':'Nach dem Schnee scheint die Sonne. Wo die Hänge schon aper sind, kann der Talwind einsetzen.',
+ 'schnee>wind':'Der Schnee ist vorbei, oben weht kräftiger Wind.',
+ 'talwind>blau':'Heute reicht die Thermik weiter hinauf, aber Wolken bilden sich keine.',
+ 'talwind>foehn':'Gestern Talwind, heute Föhn. Die großräumige Strömung hat das Kommando übernommen.',
+ 'talwind>front':'Nach dem Talwindtag nähert sich eine Front.',
+ 'talwind>gewitter':'Die Wärme der letzten Tage und feuchtere Luft: Heute sind Gewitter möglich.',
+ 'talwind>inversion':'Der Talwind hat nachgelassen, eine warme Schicht liegt über dem Tal.',
+ 'talwind>nebel':'Nach dem sonnigen Tag kam eine klare Nacht. Im Tal hat sich Nebel gebildet.',
+ 'talwind>quellwolken':'Gestern Talwind, heute zusätzlich Quellwolken. Die Luft ist feuchter geworden.',
+ 'talwind>regen':'Nach dem Talwindtag kommt Regen.',
+ 'talwind>ruhig':'Der Talwind bleibt schwach, das Hoch bestimmt den Tag.',
+ 'talwind>schnee':'Nach dem Talwindtag fällt Schnee. Kalte Luft ist eingeflossen.',
+ 'talwind>wind':'Gestern machte die Sonne den Wind, heute die großräumige Strömung. Oben bläst es kräftig.',
+ 'wind>blau':'Der Höhenwind hat nachgelassen. Heute Thermik ohne Wolken.',
+ 'wind>foehn':'Der Wind hat gedreht, aus dem Höhenwind wird Föhn.',
+ 'wind>gewitter':'Der Höhenwind hat nachgelassen, feuchte Luft ist da. Heute können Gewitter entstehen.',
+ 'wind>inversion':'Der Wind hat nachgelassen. Unten sammelt sich kalte Luft, oben bleibt es mild.',
+ 'wind>nebel':'Der Wind ist eingeschlafen, die Nacht war klar. Im Tal hat sich Nebel gebildet.',
+ 'wind>quellwolken':'Der Höhenwind ist schwächer geworden. Heute bilden sich Quellwolken.',
+ 'wind>regen':'Nach dem windigen Tag kommt Regen.',
+ 'wind>ruhig':'Der Wind hat nachgelassen, ein Hoch beruhigt das Wetter.',
+ 'wind>schnee':'Auf den Wind folgt Schnee.',
+ 'wind>talwind':'Oben ist es ruhiger geworden. Jetzt zeigt sich der Talwind.',
  'foehn>nebel':'Der Föhn ist weg. In der klaren Nacht hat sich im Tal kalte Luft gesammelt, und daraus ist Nebel geworden.',
  'foehn>inversion':'Der Föhn hat nachgelassen. Jetzt bleibt die kalte Luft im Tal liegen, und oben ist es mild.',
  'foehn>ruhig':'Der Föhn ist vorbei, jetzt übernimmt ein Hoch.',
@@ -695,7 +801,7 @@ const MAPXY={ruhig:[70,46],inversion:[34,128],nebel:[56,196],foehn:[186,30],fron
 function observedDays(){return Object.entries(S.days).filter(([,r])=>r.topic&&(r.seen||r.found?.length)&&r.sure!=='vermutet'&&!(r.found?.length===1&&r.found[0]==='Kann ich nicht beurteilen')).sort((a,b)=>a[0].localeCompare(b[0]))}
 function transitions(){const o=observedDays(),t={};for(let i=1;i<o.length;i++){const [d0,a]=o[i-1],[d1,b]=o[i];if(a.topic!==b.topic&&dayKey(addDays(new Date(d0+'T12:00'),1))===d1){const k=a.topic+'>'+b.topic;t[k]=(t[k]||0)+1}}return t}
 function bridgeText(k){const yR=S.days[dayKey(addDays(new Date(),-1))];if(!yR?.topic||yR.topic===k)return null;
- return BRIDGE[yR.topic+'>'+k]||('Gestern '+(NP[yR.topic][2]?'waren es ':'war es ')+NP[yR.topic][0]+', heute '+(NP[k][2]?'sind es ':'ist es ')+NP[k][0]+'. Was hat sich über Nacht verändert?')}
+ return BRIDGE_R[REG()]?.[yR.topic+'>'+k]||BRIDGE[yR.topic+'>'+k]||('Gestern '+(NP[yR.topic][2]?'waren es ':'war es ')+NP[yR.topic][0]+', heute '+(NP[k][2]?'sind es ':'ist es ')+NP[k][0]+'. Was hat sich über Nacht verändert?')}
 function weatherMapSVG(big){
  const o=observedDays(),cnt={};o.forEach(([,r])=>cnt[r.topic]=(cnt[r.topic]||0)+1);const tr=transitions();
  let s='<svg viewBox="0 0 370 320" width="100%" aria-label="Deine Wetterkarte"><defs><marker id="wa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>';
@@ -726,7 +832,8 @@ function headline(k,g){
  const th=g.th, vt=g.vt, fd=g.fd.toFixed(1).replace('.',','), pick=a=>a[(new Date(g.noon?.t||Date.now()).getDate())%a.length];
  switch(k){
   case 'gewitter':return pick([{h:'Heute kann es krachen',s:'Das Modell rechnet am Nachmittag mit bis zu '+r50(g.capeMax)+' J/kg labiler Energie (CAPE). Daraus können Gewitter werden. Die schaut man sich vom Boden aus an.'},{h:'Gewitterluft',s:'Laut Modell ist die Luft labil, mit bis zu '+r50(g.capeMax)+' J/kg CAPE. Wenn das stimmt, wachsen die Quellwolken ab Mittag zügig, und am Nachmittag sind Gewitter möglich.'}]);
-  case 'foehn':return pick([{h:'Föhnlage',s:'Das Modell rechnet in Bozen mit '+fd+' hPa mehr Druck als in Innsbruck. Das reicht meist, damit Luft über den Hauptkamm schwappt. Ein Blick nach Süden lohnt sich heute öfter.'},{h:'Der Föhn drückt herein',s:'Laut Modell '+fd+' hPa Druckunterschied zwischen Bozen und Innsbruck. Im Süden staut es, bei uns kommt die Luft trocken und warm herunter.'}]);
+  case 'foehn':{const f=fdR(g).toFixed(1).replace('.',',');if(REG()==='sued')return pick([{h:'Nordföhn',s:'Das Modell rechnet in Innsbruck mit '+f+' hPa mehr Druck als in Bozen. Dann fällt Luft von Norden über den Hauptkamm, bei dir kommt sie trocken, klar und böig an.'},{h:'Föhn aus Norden',s:'Laut Modell '+f+' hPa Druckunterschied zwischen Innsbruck und Bozen. Nördlich der Alpen staut es, auf deiner Seite fällt die Luft trocken herunter.'}]);if(REG()==='flach')return {h:'Föhn in den Alpen',s:'Das Modell rechnet zwischen Bozen und Innsbruck mit '+f+' hPa Druckunterschied, in den Alpen weht Föhn. Bei dir zeigt er sich höchstens als milde, auffallend klare Luft.'}}
+   return pick([{h:'Föhnlage',s:'Das Modell rechnet in Bozen mit '+fd+' hPa mehr Druck als in Innsbruck. Das reicht meist, damit Luft über den Hauptkamm schwappt. Ein Blick nach Süden lohnt sich heute öfter.'},{h:'Der Föhn drückt herein',s:'Laut Modell '+fd+' hPa Druckunterschied zwischen Bozen und Innsbruck. Im Süden staut es, bei uns kommt die Luft trocken und warm herunter.'}]);
   case 'schnee':return {h:'Schnee bis '+(g.zero?'auf '+fmtM(Math.max(0,g.zero-300)):'ins Tal'),s:'Das Modell legt die Nullgradgrenze mittags auf '+(g.zero?fmtM(g.zero):'Talhöhe')+'. An den Hängen siehst du selbst, wo aus Regen Schnee wird.'};
   case 'front':return pick([{h:'Eine Front kommt näher',s:'Das Modell lässt den Druck heute um '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa fallen. Eine Front zeigt sich zuerst ganz oben, mit hohen Schleierwolken, lange bevor es regnet.'},{h:'Von Westen zieht es zu',s:'Das Modell rechnet mit '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa Druckfall, eine Front ist im Anmarsch. Die hohen Wolken kommen zuerst.'}]);
   case 'regen':return g.capeMax>300?{h:'Schauerwetter',s:'Dunkle Wolken und blaue Lücken wechseln sich ab. Wie schnell das geht, verrät dir, wie labil die Luft ist.'}:{h:'Grau und nass',s:'Eine flache Wolkendecke, Regen ohne große Pausen. So sieht stabile Luft aus.'};
@@ -767,6 +874,8 @@ function alpsScene(kind,fd){ // Querschnitt Nord (links) nach Süd (rechts)
   for(const x of [120,240]) s+='<path d="M'+x+' 125 c-10 -20 10 -30 0 -50 c-10 -20 10 -30 0 -45" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="4 5" marker-end="url(#fa)"/>';
   s+='<text x="20" y="40" font-size="13" font-weight="700" fill="#fff">Wetter aus den Bergen selbst</text>';
  }
+ if(REG()==='sued') s=s.replace('Norden · du','Norden · Tirol').replace('Süden · Italien','Süden · du').replace('Süden: freundlicher','Nordföhn, trocken').replace('Föhn, trocken und böig','Föhn im Norden').replace('Stau und Regen','Stau bei dir');
+ if(REG()==='flach') s=s.replace('Norden · du','Norden · Richtung du');
  return s+'</svg>';
 }
 function streak(){let n=0;for(let d=new Date();;d=addDays(d,-1)){const r=S.days[dayKey(d)];if(r&&(r.found?.length||r.seen)){n++;continue}if(n===0&&dayKey(d)===dayKey()) continue;break}return n}
@@ -824,7 +933,7 @@ function vHeute(){
  h+='<section class="ch" '+st('#2d4f7c','#6a8fbf')+'><div class="kick">Kapitel 2 · Alpen</div><h2>'+esc(alpH)+'</h2><div class="reveal-in">'+alpsScene(a.truth,g.fd)+'</div><p>'+a.answer+'</p>'+(E?.deep?'<div class="panel light reveal-in"><div class="kick" style="color:var(--alp)">Heute tiefer</div><p style="margin:.4em 0 0">'+esc(E.deep)+'</p></div>':'')+'<div class="next">Und bei dir? ↓</div></section>';
  // 3 Dein Himmel: Auftrag
  const hrs=g.all.filter(x=>x.hr>=8&&x.hr<=19);
- h+='<section class="ch" '+st(M[1],M[0])+'><div class="kick">Kapitel 3 · Dein Himmel</div><h2>Dein Auftrag für heute</h2><p class="mission">'+esc(T.look)+'</p>'+
+ h+='<section class="ch" '+st(M[1],M[0])+'><div class="kick">Kapitel 3 · Dein Himmel</div><h2>Dein Auftrag für heute</h2><p class="mission">'+esc(LOOK_R[REG()]?.[k]||T.look)+'</p>'+
   (P?'<figure class="pic reveal-in"><img src="img/'+P[0]+'.jpg" alt="Beispielfoto: '+esc(T.t)+'" loading="lazy"><figcaption>So kann es aussehen. Foto: <a href="'+P[3]+'" target="_blank" rel="noopener">'+esc(P[1])+'</a>, '+P[2]+'</figcaption></figure>':'')+
   '<div class="hours reveal-in" aria-label="Himmel von 8 bis 19 Uhr">'+hrs.map(x=>'<div>'+hourIcon(x)+'<b>'+x.hr+'</b><br><span>'+r0(x.T)+'°</span></div>').join('')+'</div>'+
   '<p><label class="cta">📷 Himmel festhalten<input type="file" id="snap" accept="image/*" capture="environment" hidden></label></p><div class="thumbs" id="thumbs"></div>'+
@@ -833,7 +942,7 @@ function vHeute(){
   (done?'<div class="panel light reveal-card" id="reveal"><div class="kick" style="color:var(--alp)">🔭 Das steckt dahinter</div><p style="margin:.4em 0">'+esc(E?.res?E.res(g,y):resolveText(k,g))+'</p>'+((e=>obsVerdict(R,T,e))((()=>{try{return E?(E.exp?E.exp(g,y):null):EXPECT[k]?.(g)}catch(x){return null}})()))+(R.found.includes(UNCLEAR)?'':'<div class="opts" style="margin:0 0 8px;align-items:center"><span class="small">Wie sicher bist du?</span>'+[['sicher','Sicher gesehen'],['vermutet','Vermute ich']].map(([k,t])=>'<button class="opt'+((R.sure||'sicher')===k?' on':'')+'" data-sure="'+k+'" style="min-height:34px;padding:4px 12px">'+t+'</button>').join('')+'</div>')+'<p class="small" style="margin:0 0 12px">Dein Fund: '+esc(R.found.join(', '))+'. Wenn sich der Himmel ändert, tipp einfach neu.</p><button class="cta dark" data-goto="4">Weiter: was macht dein Tal? ↓</button></div>':'<div class="next">Tipp an, was du siehst. Dann erfährst du, was dahintersteckt.</div>')+'</section>';
  // 4 Tal
  const v=steps[3], vt=g.vt;
- h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr atmet das Tal ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Dein Mini-Auftrag: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
+ if(REG()==='flach'||S.valleyNone) h+=flatChapter(g); else h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr dreht der Talwind ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Dein Mini-Auftrag: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
  // 5 Prognose-Sicherheit
  try{h+=modelChapter(day,k)}catch(x){}
  // 6 Fliegen
@@ -873,11 +982,13 @@ function bigToSmall(g,day){
    (D.dwd?'<details style="margin-top:8px"><summary>Was der DWD schreibt</summary><p class="small" style="white-space:pre-line">'+esc(D.dwd)+'</p></details>':'')});
  // 2 Alpen
  const sec=w7?compass(w7.wd):null;
- const s2T=!w7||w7.ws<10?'Kaum Strömung':g.fd>=2.5||['S','SW','SO'].includes(sec)&&w7.ws>=15?'Von Süden über die Alpen':['N','NW','NO'].includes(sec)?'Von Norden gegen die Alpen':'Entlang der Alpen';
- const alpTxt={'Kaum Strömung':'Über den Alpen weht kaum Wind. Was heute passiert, entsteht im Gebirge selbst, an sonnigen Hängen und in den Tälern.',
+ const s2T=!w7||w7.ws<10?'Kaum Strömung':REG()==='sued'&&-g.fd>=2.5?'Von Norden gegen die Alpen':g.fd>=2.5||['S','SW','SO'].includes(sec)&&w7.ws>=15?'Von Süden über die Alpen':['N','NW','NO'].includes(sec)?'Von Norden gegen die Alpen':'Entlang der Alpen';
+ let alpTxt={'Kaum Strömung':'Über den Alpen weht kaum Wind. Was heute passiert, entsteht im Gebirge selbst, an sonnigen Hängen und in den Tälern.',
   'Von Süden über die Alpen':'Die Luft kommt von Süden über den Hauptkamm. Drüben staut sie sich und regnet ab, bei uns fällt sie trocken und warm herunter. Das ist Föhn. Das Modell rechnet in Bozen mit '+g.fd.toFixed(1).replace('.',',')+' hPa mehr Druck als in Innsbruck.',
   'Von Norden gegen die Alpen':'Die Luft kommt von Norden und wird an den Alpen hochgeschoben. Am Alpenrand staut sie sich. An den Nordhängen hängen dichte Wolken, oft mit Niederschlag und tiefer Basis.',
   'Entlang der Alpen':'Die Luft zieht am Alpenrand entlang. Die Berge lenken sie um, stauen sie aber kaum. In Tälern quer zur Strömung kann es trotzdem Lee geben.'}[s2T];
+ const ALP_R={sued:{'Von Süden über die Alpen':'Die Luft kommt von Süden und wird an den Alpen hochgedrückt. Auf deiner Seite staut sie sich: dichte Wolken, oft Regen, tiefe Basis. Nördlich des Hauptkamms kommt sie als Föhn an.','Von Norden gegen die Alpen':'Die Luft kommt von Norden über den Hauptkamm. Drüben staut sie sich, auf deiner Seite fällt sie trocken herunter. Das ist Nordföhn: klare Sicht, böiger Wind aus Norden. Das Modell rechnet in Innsbruck mit '+(-g.fd).toFixed(1).replace('.',',')+' hPa mehr Druck als in Bozen.'},flach:{'Von Süden über die Alpen':'Die Alpen liegen weit im Süden. Dort weht heute Föhn über den Hauptkamm. Bei dir merkst du davon meist nur milde Luft und vielleicht eine Wolkenlücke über dem Alpenrand.','Von Norden gegen die Alpen':'Die Luft strömt von Norden gegen die weit entfernten Alpen und staut sich dort. Bei dir ist sie meist kühl, mit rasch ziehenden Wolken.','Kaum Strömung':'Über den Alpen weht kaum Wind. Für dich zählt heute vor allem, was die Sonne vor Ort aus der Luft macht.'}}[REG()]?.[s2T];
+ alpTxt=ALP_R||alpTxt;
  const lay=g.inv?' Im Modellprofil wird es ab etwa '+fmtM(g.inv.z)+' nach oben wieder wärmer. Bis dorthin dürften Thermik und Dunst reichen.':'';
  steps.push({title:'Alpen: Anströmung und Föhn',q:'Wie trifft die Luft heute auf die Alpen?',opts:['Von Norden gegen die Alpen','Von Süden über die Alpen','Entlang der Alpen','Kaum Strömung'],truth:s2T,
   answer:esc((w7?'Das Modell rechnet in 3.000 m mit '+r0(w7.ws)+' km/h aus '+DIRTXT(w7.wd)+'. ':'')+alpTxt+(g.zero?' Die Nullgradgrenze legt das Modell mittags auf etwa '+fmtM(g.zero)+'.':'')+lay)});
@@ -964,7 +1075,7 @@ function vMehr(){
  return '<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(60vw,240px);border-radius:16px"></div><h1>Einstellungen</h1><div class="card"><h3>Dein Ort</h3>'+
   '<label for="hn">Name</label><input id="hn" value="'+esc(S.home.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="hla">Breite</label><input id="hla" inputmode="decimal" value="'+S.home.lat+'"></div><div><label for="hlo">Länge</label><input id="hlo" inputmode="decimal" value="'+S.home.lon+'"></div></div>'+
   '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="gps">Aktuellen Standort nehmen</button><button class="btn ghost" data-act="obsearch2">Ort nach Name suchen</button></p>'+(obState.hits&&view==='mehr'?obState.hits.map((r,i)=>'<button class="fcard" data-obpick="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(r.name)+'</b><br><span class="mute">'+esc(r.info)+'</span></div></button>').join(''):'')+'<label for="rad">Fluggebiete im Umkreis (km)</label><input id="rad" type="number" min="10" max="150" value="'+S.radius+'"></div>'+
-  '<div class="card"><h3>Dein Tal für den Talwind</h3><label for="vn">Name</label><input id="vn" value="'+esc(V.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vla">Breite</label><input id="vla" inputmode="decimal" value="'+V.lat+'"></div><div><label for="vlo">Länge</label><input id="vlo" inputmode="decimal" value="'+V.lon+'"></div><div><label for="vup">Talwind aus (°)</label><input id="vup" type="number" value="'+V.up+'"></div></div><p class="mute">Talwind aus: Richtung, aus der der Wind tagsüber taleinwärts kommt. Im Inntal bei Oberaudorf etwa 20° (Nordnordost).</p><details><summary class="small">Tal aus der Liste wählen</summary>'+(()=>{obState.vals=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km);return obState.vals.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b> <span class="mute">'+r0(v.km)+' km</span></div></button>').join('')})()+'</details></div>'+
+  '<div class="card"><h3>Dein Tal für den Talwind</h3><label for="vn">Name</label><input id="vn" value="'+esc(V.name)+'"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vla">Breite</label><input id="vla" inputmode="decimal" value="'+V.lat+'"></div><div><label for="vlo">Länge</label><input id="vlo" inputmode="decimal" value="'+V.lon+'"></div><div><label for="vup">Talwind aus (°)</label><input id="vup" type="number" value="'+V.up+'"></div></div><p class="mute">Talwind aus: Richtung, aus der der Wind tagsüber taleinwärts kommt. Im Inntal bei Oberaudorf etwa 20° (Nordnordost).</p><details><summary class="small">Tal aus der Liste wählen</summary>'+(()=>{obState.vals=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km);return '<button class="fcard" data-obvalley="none" style="grid-template-columns:1fr"><div><b>Kein Gebirgstal in der Nähe</b></div></button>'+obState.vals.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b> <span class="mute">'+r0(v.km)+' km</span></div></button>').join('')})()+'</details></div>'+
   '<div class="card"><h3>Deine Grenzwerte</h3>'+[['launchWind','Startwind (km/h)'],['upperWind','Wind auf 3.000 m (km/h)'],['leeUpper','Lee: Wind von hinten über dem Grat (km/h)'],['gustSpread','Böenabstand (km/h)'],['foehnHpa','Föhn Bozen–Innsbruck (hPa)'],['cloudLow','Tiefe Wolken (%)']].map(([k,t])=>'<label for="l_'+k+'">'+t+'</label><input id="l_'+k+'" type="number" value="'+L[k]+'">').join('')+'</div>'+
   '<div class="card"><h3>Wettermodell</h3><p class="small">Gerechnet wird mit ICON-D2 des DWD (2 km), übermorgen mit ICON-EU. Das Schweizer ICON-CH1 (1 km) erscheint als zweite Meinung beim Startplatz.</p><label style="display:flex;gap:8px;align-items:center"><input id="ch1" type="checkbox"'+(S.ch1?' checked':'')+' style="width:auto"> Startwind, Böen und tiefe Wolken aus ICON-CH1 nehmen</label></div>'+
   '<div class="card"><h3>Groundhandling-Plätze</h3><p class="small">Eine Zeile pro Platz: Name; Breite; Länge. Die Koordinaten sind vorbelegt und nur ungefähr, prüf sie auf der Karte.</p><textarea id="ghsp" rows="5" style="font-family:ui-monospace,monospace;font-size:13px">'+esc(ghSpots().map(x=>x.name+'; '+x.lat+'; '+x.lon).join('\n'))+'</textarea></div>'+
@@ -1063,6 +1174,94 @@ function weekChart(days,obs,fc){
  return s+'</svg><p class="small" style="opacity:.9;margin:4px 0 0">Weiß: gemessene Höchsttemperatur · Orange gestrichelt: Prognose von drei Tagen vorher · Gelb gepunktet: vom Vortag · Blaue Balken: Regen</p>';
 }
 const TURN={
+ 'blau>foehn':'Dann setzte Föhn ein, und oben frischte der Wind deutlich auf.',
+ 'blau>front':'Nach der Blauthermik zog eine Front heran, erst als milchiger Schleier, dann dichter.',
+ 'blau>gewitter':'Feuchtere Luft kam herein, und aus der trockenen Thermik wurden Gewittertürme.',
+ 'blau>inversion':'Die Thermik ließ nach, eine warme Schicht legte sich über das Tal, und darunter sammelte sich Dunst.',
+ 'blau>nebel':'Nach dem klaren Tag kühlte der Boden in der Nacht stark aus, und am Morgen lag Nebel.',
+ 'blau>regen':'Feuchtere Luft verdrängte die trockene, und es regnete.',
+ 'blau>schnee':'Kalte, feuchte Luft floss ein, und es schneite.',
+ 'blau>talwind':'Der Höhenwind ließ nach, und der Talwind setzte sich durch.',
+ 'blau>wind':'Oben frischte der Wind auf, und die Thermik wurde zerrissener.',
+ 'foehn>blau':'Der Föhn flaute ab, die Luft blieb trocken, und es gab Thermik ohne Wolken.',
+ 'foehn>gewitter':'Nach dem Föhn rückte feuchte, labile Luft nach, und es bildeten sich Gewitter.',
+ 'foehn>talwind':'Der Föhn ließ nach, und im Tal übernahm wieder der Talwind.',
+ 'foehn>wind':'Der Föhn wurde schwächer, oben blieb es windig.',
+ 'front>blau':'Hinter der Front kam trockene Luft, mit Thermik, aber kaum Wolken.',
+ 'front>gewitter':'Die Front ließ feuchte Luft zurück, die Sonne heizte nach, und es bildeten sich Gewitter.',
+ 'front>inversion':'Nach der Front beruhigte sich das Wetter, unten blieb die kalte Luft liegen.',
+ 'front>nebel':'Die Front zog ab, in der klaren Nacht wurde aus der feuchten Luft Nebel.',
+ 'front>talwind':'Hinter der Front stieg der Druck, und der Talwind übernahm wieder.',
+ 'gewitter>blau':'Trockenere Luft verdrängte die Gewitterluft, es blieb bei Thermik ohne Wolken.',
+ 'gewitter>foehn':'Nach den Gewittern stellte sich die Strömung um, und Föhn setzte ein.',
+ 'gewitter>inversion':'Die Gewitter hinterließen kalte Luft im Tal, darüber wurde es stabil.',
+ 'gewitter>nebel':'Nach den Gewittern war der Boden nass, und in der klaren Nacht bildete sich Nebel.',
+ 'gewitter>ruhig':'Die Gewitter zogen ab, und ein Hoch setzte sich durch.',
+ 'gewitter>schnee':'Hinter den Gewittern floss kalte Luft ein, und in der Höhe fiel Schnee.',
+ 'gewitter>talwind':'Nach den Gewittern beruhigte sich die Luft, und der Talwind kam zurück.',
+ 'gewitter>wind':'Die Gewitter zogen ab, und oben frischte der Wind auf.',
+ 'inversion>blau':'Die warme Schicht löste sich auf, die Thermik reichte höher, blieb aber ohne Wolken.',
+ 'inversion>gewitter':'Die warme Schicht verschwand, und die darunter gesammelte Wärme schoss in Gewittertürmen nach oben.',
+ 'inversion>quellwolken':'Die Inversion löste sich auf, und die Thermik reichte wieder bis zu Quellwolken.',
+ 'inversion>regen':'Eine neue Luftmasse beendete die stabile Lage und brachte Regen.',
+ 'inversion>schnee':'Die stabile Lage endete, und mit der neuen Luft kam Schnee.',
+ 'inversion>talwind':'Die kalte Luft wurde ausgeräumt, die Sonne heizte die Hänge, und der Talwind setzte ein.',
+ 'inversion>wind':'Der Höhenwind frischte auf, mischte die Luft durch und löste die Inversion auf.',
+ 'nebel>blau':'Der Nebel löste sich auf, darüber war die Luft trocken, Thermik ohne Wolken.',
+ 'nebel>gewitter':'Auf den Nebel folgte labile Luft, die Feuchte vom Boden steckte in den Gewittertürmen.',
+ 'nebel>quellwolken':'Der Nebel löste sich auf, die Feuchte stieg mit der Thermik auf, und Quellwolken bildeten sich.',
+ 'nebel>regen':'Auf den Nebel folgte Regen, eine neue Luftmasse kam an.',
+ 'nebel>schnee':'Auf den Nebel folgte Schnee.',
+ 'nebel>talwind':'Der Nebel verschwand, die Sonne heizte die Hänge, und der Talwind kam auf.',
+ 'nebel>wind':'Der Wind vertrieb den Nebel.',
+ 'quellwolken>foehn':'Nach den Quellwolken stellte sich die Strömung um, und Föhn kam auf.',
+ 'quellwolken>inversion':'Die Luft wurde stabiler, eine warme Schicht deckelte die Thermik.',
+ 'quellwolken>nebel':'Nach dem Quellwolkentag kühlte die Nacht aus, und am Morgen lag Nebel.',
+ 'quellwolken>ruhig':'Die Quellwolken blieben aus, ein Hoch drückte die Luft zusammen.',
+ 'quellwolken>schnee':'Kalte Luft floss ein, und aus den Quellwolken wurden Schneeschauer.',
+ 'quellwolken>talwind':'Die Wolken wurden weniger, und der Talwind bestimmte den Tag.',
+ 'quellwolken>wind':'Oben frischte der Wind auf, die Wolken zogen schneller, die Bärte wurden zerrissener.',
+ 'regen>foehn':'Nach dem Regen stellte sich die Strömung um, und Föhn kam auf.',
+ 'regen>front':'Kaum war der Regen durch, kam die nächste Front.',
+ 'regen>gewitter':'Die feuchte Luft nach dem Regen wurde labil, und es gab Gewitter.',
+ 'regen>schnee':'Die Luft kühlte ab, und aus Regen wurde Schnee.',
+ 'regen>talwind':'Nach dem Regen bestimmte die Sonne wieder den Wind im Tal.',
+ 'regen>wind':'Der Regen hörte auf, oben blieb es windig.',
+ 'ruhig>gewitter':'Das Hoch zog ab, feuchte Luft kam, und die gespeicherte Wärme reichte für Gewitter.',
+ 'ruhig>quellwolken':'Das Hoch lockerte seinen Griff, und die Thermik reichte wieder bis zu Quellwolken.',
+ 'ruhig>regen':'Das Hoch zog ab, und es regnete.',
+ 'ruhig>schnee':'Das Hoch zog ab, und kalte Luft brachte Schnee.',
+ 'ruhig>talwind':'Im Hoch heizte die Sonne die Hänge, und der Talwind setzte ein.',
+ 'ruhig>wind':'Das Hoch zog ab, und oben frischte der Wind auf.',
+ 'schnee>blau':'Nach dem Schnee kam trockene Luft, mit Thermik über aperen Hängen.',
+ 'schnee>foehn':'Nach dem Schnee kam Föhn, und es wurde milder.',
+ 'schnee>front':'Kaum war der Schnee vorbei, kam die nächste Front.',
+ 'schnee>gewitter':'Nach dem Schnee wurde die Luft labil, mit Schauern bis hin zu Gewittern.',
+ 'schnee>quellwolken':'Auf den Schnee folgte die Rückseite mit Quellwolken und guter Sicht.',
+ 'schnee>regen':'Mildere Luft floss ein, und aus Schnee wurde Regen.',
+ 'schnee>talwind':'Nach dem Schnee kam die Sonne, und über aperen Hängen setzte Talwind ein.',
+ 'schnee>wind':'Der Schnee hörte auf, oben blieb es windig.',
+ 'talwind>blau':'Die Thermik reichte höher, blieb aber ohne Wolken.',
+ 'talwind>foehn':'Die großräumige Strömung übernahm, und aus dem Talwindtag wurde Föhn.',
+ 'talwind>front':'Nach dem Talwindtag näherte sich eine Front.',
+ 'talwind>gewitter':'Wärme und feuchtere Luft kamen zusammen, und es bildeten sich Gewitter.',
+ 'talwind>inversion':'Der Talwind ließ nach, eine warme Schicht legte sich über das Tal.',
+ 'talwind>nebel':'Nach dem sonnigen Tag bildete sich in der klaren Nacht Nebel im Tal.',
+ 'talwind>quellwolken':'Die Luft wurde feuchter, und zum Talwind kamen Quellwolken.',
+ 'talwind>regen':'Nach dem Talwindtag kam Regen.',
+ 'talwind>ruhig':'Der Talwind blieb schwach, das Hoch bestimmte den Tag.',
+ 'talwind>schnee':'Nach dem Talwindtag floss kalte Luft ein, und es schneite.',
+ 'talwind>wind':'Statt der Sonne bestimmte jetzt die großräumige Strömung den Wind, oben blies es kräftig.',
+ 'wind>blau':'Der Höhenwind ließ nach, und es gab Thermik ohne Wolken.',
+ 'wind>foehn':'Der Wind drehte, und aus dem Höhenwind wurde Föhn.',
+ 'wind>gewitter':'Der Höhenwind ließ nach, feuchte Luft kam, und es gab Gewitter.',
+ 'wind>inversion':'Der Wind ließ nach, und unten sammelte sich kalte Luft.',
+ 'wind>nebel':'Der Wind schlief ein, und in der klaren Nacht bildete sich Nebel.',
+ 'wind>quellwolken':'Der Höhenwind wurde schwächer, und Quellwolken bildeten sich.',
+ 'wind>regen':'Nach dem windigen Tag kam Regen.',
+ 'wind>ruhig':'Der Wind ließ nach, und ein Hoch beruhigte das Wetter.',
+ 'wind>schnee':'Auf den Wind folgte Schnee.',
+ 'wind>talwind':'Oben wurde es ruhiger, und der Talwind zeigte sich.',
  'foehn>nebel':'Der Föhn ließ nach, in der klaren Nacht sammelte sich kalte Luft im Tal, und am Morgen lag Nebel.',
  'foehn>inversion':'Der Föhn ließ nach, und die kalte Luft blieb im Tal liegen.',
  'foehn>ruhig':'Der Föhn legte sich, und ein Hoch übernahm.',
@@ -1190,7 +1389,7 @@ function vWoche(){
    '<p>'+esc(scene[0].toUpperCase()+scene.slice(1))+'</p>'+(why?'<p class="why">'+esc(why)+'</p>':'')+
    '<p>'+esc(measureTxt(a.k,a.ds))+(ft?' '+esc(ft):'')+'</p>'+youTxt(a.ds)+
    fl.filter(f=>a.ds.includes(f.date)).map(f=>'<button class="panel fbtn" data-flight="'+f.id+'">🪂 Mittendrin bist du geflogen: '+esc(f.site)+', '+hm(f.st.dur)+', bester Bart '+f1(f.st.bestClimb)+' m/s →</button>').join('')+
-   (next?'<p class="turn">Doch am '+wd(next.ds[0])+' kippte die Lage. '+esc(TURN[a.k+'>'+next.k]||('Auf '+NP[a.k][1]+' folgte'+(NP[next.k][2]?'n ':' ')+NP[next.k][0]+'.'))+'</p>':'')+'</section>'});
+   (next?'<p class="turn">Doch am '+wd(next.ds[0])+' kippte die Lage. '+esc(TURN_R[REG()]?.[a.k+'>'+next.k]||TURN[a.k+'>'+next.k]||('Auf '+NP[a.k][1]+' folgte'+(NP[next.k][2]?'n ':' ')+NP[next.k][0]+'.'))+'</p>':'')+'</section>'});
  const e1=c.length?c.reduce((s,d)=>s+Math.abs(F[d].t1-O[d].tmax),0)/c.length:null,e3=c.length?c.reduce((s,d)=>s+Math.abs(F[d].t3-O[d].tmax),0)/c.length:null;
  const ck=acts.map(a=>a.k), typical=ck.slice(1).filter((k,i)=>TYPICAL.includes(ck[i]+'>'+k)).length;
  let nx=[];try{nx=[0,1,2].map(i=>scoreTopics(signals(dayKey(addDays(new Date(),i))),true)[0].k)}catch(x){}
@@ -1806,7 +2005,7 @@ function trajSVG(day){
 function demoTraj(){const path=[];for(let h=0;h<=48;h++)path.push({lat:S.home.lat-h*0.11,lon:S.home.lon+h*0.04-Math.sin(h/10)*0.3,h});return {path,out:false,T:3,rh:78}}
 
 /* ---------- Ersteinstieg ---------- */
-const VALLEYS=[['Inntal bei Oberaudorf',47.648,12.172,20],['Inntal bei Innsbruck',47.27,11.40,75],['Isartal bei Lenggries',47.68,11.57,0],['Loisachtal bei Garmisch',47.49,11.10,20],['Achental bei Unterwössen',47.73,12.46,0],['Saalachtal bei Bad Reichenhall',47.72,12.88,10],['Salzachtal bei Golling',47.60,13.17,0],['Illertal bei Sonthofen',47.51,10.28,0],['Lechtal bei Reutte',47.49,10.72,30],['Zillertal bei Mayrhofen',47.17,11.86,0],['Ennstal bei Schladming',47.39,13.69,90],['Rheintal bei Chur',46.85,9.53,0]];
+const VALLEYS=[['Inntal bei Oberaudorf',47.648,12.172,20],['Inntal bei Innsbruck',47.27,11.40,75],['Isartal bei Lenggries',47.68,11.57,0],['Loisachtal bei Garmisch',47.49,11.10,20],['Achental bei Unterwössen',47.73,12.46,0],['Saalachtal bei Bad Reichenhall',47.72,12.88,10],['Salzachtal bei Golling',47.60,13.17,0],['Illertal bei Sonthofen',47.51,10.28,0],['Lechtal bei Reutte',47.49,10.72,30],['Zillertal bei Mayrhofen',47.17,11.86,0],['Ennstal bei Schladming',47.39,13.69,90],['Rheintal bei Chur',46.85,9.53,0],['Brentatal bei Bassano',45.80,11.72,180],['Etschtal bei Bozen',46.50,11.35,190],['Etschtal bei Trient',46.07,11.12,190],['Sarcatal am Gardasee',45.92,10.90,200],['Piavetal bei Belluno',46.14,12.22,200]];
 let obState={step:0,hits:null,q:'',busy:false,err:''};
 async function geoSearch(q){const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=de&format=json')).json();return (j.results||[]).map(r=>({name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),info:[r.admin1,r.country].filter(Boolean).join(', ')}))}
 const PRIV='Deine Beobachtungen, Fotos und Flüge bleiben in diesem Browser, es gibt kein Konto. Die App zählt anonym über GoatCounter, wie oft sie geöffnet wird und welche Bereiche genutzt werden, ohne Cookies und ohne Kennung. Für die Wetterdaten schickt die App die Koordinaten deines Orts, deines Tals und der Startplätze an Open-Meteo und Bright Sky (Daten des DWD), und nur wenn du einen Schlüssel einträgst, auch an Paraglidable. Die App liegt auf GitHub Pages, dort wird wie bei jeder Website deine IP-Adresse kurz gespeichert.';
@@ -1819,7 +2018,7 @@ function vStart(){
  } else if(s.step===1){
   const V=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km).slice(0,4);
   h+='<div class="card"><h2 style="margin-top:0">Welches Tal beobachtest du?</h2><p class="small">Am Talwind lernst du, wie die Sonne die Luft in Bewegung bringt. Nimm ein Tal, in das du schauen kannst oder in dem du oft fliegst.</p>'+
-   V.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b><br><span class="mute">'+r0(v.km)+' km von '+esc(S.home.name)+'</span></div></button>').join('')+
+   (V[0].km>70?'<button class="fcard" data-obvalley="none" style="grid-template-columns:1fr"><div><b>Kein Gebirgstal in der Nähe</b><br><span class="mute">Flachland oder Mittelgebirge: Die App zeigt dir statt Talwind die Thermik vor Ort.</span></div></button>':'')+V.map((v,i)=>'<button class="fcard" data-obvalley="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(v.n)+'</b><br><span class="mute">'+r0(v.km)+' km von '+esc(S.home.name)+'</span></div></button>').join('')+
    '<p class="mute">Kein passendes Tal dabei? Nimm das nächste und trag dein Tal später unter „Mehr“ ein.</p></div>';
   s.vals=V;
  } else {
@@ -1873,7 +2072,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.map!=null){mapDay=+b.dataset.map;show('heute');scrollTo(0,y);return}
  if(b.dataset.fday){fday=+b.dataset.fday;show('fliegen');return}
  if(b.dataset.obpick){const r=obState.hits[+b.dataset.obpick];S.home={name:r.name,lat:r.lat,lon:r.lon};S.sites=null;S.sitesAt=null;if(view==='mehr'){obState.hits=null;save();load();show('mehr');return}obState.step=1;save();show(view);scrollTo(0,0);return}
- if(b.dataset.obvalley){const v=obState.vals[+b.dataset.obvalley];S.valley={name:v.n,lat:v.lat,lon:v.lon,up:v.up};save();if(view==='start'){obState.step=2;show('start')}else{load();show('mehr')}scrollTo(0,0);return}
+ if(b.dataset.obvalley){if(b.dataset.obvalley==='none'){S.valleyNone=true}else{const v=obState.vals[+b.dataset.obvalley];S.valley={name:v.n,lat:v.lat,lon:v.lon,up:v.up};S.valleyNone=false}save();if(view==='start'){obState.step=2;show('start')}else{load();show('mehr')}scrollTo(0,0);return}
  const a=b.dataset.act;
  if(a==='obsearch'){const q=($('#obq')?.value||'').trim();if(!q)return;obState={...obState,q,busy:true,err:'',hits:null};show(view);geoSearch(q).then(h=>{obState.hits=h;obState.busy=false;show(view)}).catch(()=>{obState.busy=false;obState.err='Die Ortssuche ist gerade nicht erreichbar.';show(view)});return}
  if(a==='obsearch2'){const q=($('#hn')?.value||'').trim();if(!q)return;geoSearch(q).then(h=>{obState.hits=h;show('mehr')}).catch(()=>alert('Die Ortssuche ist gerade nicht erreichbar.'));return}
