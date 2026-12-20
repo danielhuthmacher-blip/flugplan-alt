@@ -547,7 +547,7 @@ function airMass(day){
  else if(['S','SW','SO'].includes(sec)) kind=sea||reg==='Norditalien'?(win?'Milde, feuchte Luft aus dem Süden.':'Warme, feuchte Luft aus dem Süden.'):'Warme, trockene Festlandsluft, oft dunstig.';
  else if(sec==='W') kind='Atlantikluft, mild und feucht. Die Wolken wechseln oft.';
  else kind=win?'Trockene, kalte Festlandsluft aus dem Osten.':'Trockene, warme Festlandsluft aus dem Osten.';
- return {T0,T1,reg,kind,ws:w7.ws,wd:w7.wd,km,txt:(T0!=null&&T1!=null?'In 1.500 m Höhe hat es heute '+r0(T0)+' °C, morgen '+(T1<T0-1?'nur noch ':T1>T0+1?'schon ':'')+r0(T1)+' °C. ':'')+(w7.ws>=12?'Die Luft kommt aus '+DIRTXT(w7.wd)+', vor einem Tag war sie noch über '+reg+'. ':'Die Luft steht. ')+kind};
+ return {T0,T1,reg,kind,ws:w7.ws,wd:w7.wd,km,txt:(T0!=null&&T1!=null?'In 1.500 m Höhe hat es heute '+r0(T0)+' °C, morgen '+(T1<T0-1?'nur noch ':T1>T0+1?'schon ':'')+r0(T1)+' °C. ':'')+(w7.ws>=12?'Sie kommt aus '+DIRTXT(w7.wd)+' zu uns. ':'Die Luft steht. ')+kind};
 }
 
 /* ---------- Ansichten ---------- */
