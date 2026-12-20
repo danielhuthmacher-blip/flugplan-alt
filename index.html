@@ -2230,7 +2230,7 @@ async function fetchDust(){
 function extrasHTML(k,g,day){
  let h="";
  try{for(const x of specials(g,day)){const S2=SPEC[x.k];h+='<div class="panel" style="margin:6px 0 10px;border:2px solid rgba(255,255,255,.55)"><div class="kick" style="opacity:.95">Heute besonders: '+esc(S2.t)+'</div><p style="margin:.3em 0 0;font-size:16px">'+esc(S2.s(x.v))+'</p><p class="small" style="margin:.4em 0 0;opacity:.92">'+esc(S2.look)+'</p></div>'}}catch(x){}
- try{const sc=scoreTopics(g,true),k2=sc.find(x=>x.k!==k&&x.k!=="ruhig"&&x.v>=55)?.k;const t=k2?mixText(k,k2,g):"";if(t)h+='<div class="panel" style="margin:6px 0 10px"><div class="kick" style="opacity:.9">Dazu kommt</div><p style="margin:.3em 0 0;font-size:16px">'+esc(t)+'</p></div>'}catch(x){}
+ try{const sc=scoreTopics(g,true),k2=sc.find(x=>x.k!==k&&x.k!=="ruhig"&&x.v>=55)?.k;const t=k2?mixText(k,k2,g):"";if(t)h+='<div class="panel" style="margin:6px 0 10px"><div class="kick" style="opacity:.9">Außerdem im Blick</div><p style="margin:.3em 0 0;font-size:16px">'+esc(t)+'</p></div>'}catch(x){}
  return h;
 }
 
