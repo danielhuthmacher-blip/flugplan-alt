@@ -553,7 +553,9 @@ function airMass(day){
 /* ---------- Ansichten ---------- */
 let D=null, view='heute', fday=0, mapDay=0, err='';
 const views={start:vStart,baerte:vBaerte,ground:vGround,ghtrain:vGhTrain,ghdebrief:vGhDebrief,woche:vWoche,heute:vHeute,fliegen:vFliegen,training:vTraining,flug:vFlug,journal:vJournal,mehr:vMehr};
-function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#hero').style.display='none';const SM=['flug','ground','ghtrain','ghdebrief','baerte'];document.documentElement.classList.toggle('storymode',(v==='heute'&&!!D)||SM.includes(v));$('#view').innerHTML=views[v]();if((v==='heute'&&D)||v==='woche'||SM.includes(v))initStory();else if(v==='journal')fillPhotos();else if(v==='training')fillThumbs()}
+let gcLast=null;
+function gcView(v){try{if(DEMO||v===gcLast||!window.goatcounter?.count)return;gcLast=v;window.goatcounter.count({path:'bereich-'+v,title:v,event:true})}catch(x){}}
+function show(v){view=v;gcView(v);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#hero').style.display='none';const SM=['flug','ground','ghtrain','ghdebrief','baerte'];document.documentElement.classList.toggle('storymode',(v==='heute'&&!!D)||SM.includes(v));$('#view').innerHTML=views[v]();if((v==='heute'&&D)||v==='woche'||SM.includes(v))initStory();else if(v==='journal')fillPhotos();else if(v==='training')fillThumbs()}
 function rec(){const k=dayKey();return S.days[k]||(S.days[k]={steps:{},topic:null,guess:null,seen:null,note:''})}
 
 /* ---------- Fortsetzungen: dieselbe Lage an mehreren Tagen ---------- */
@@ -1807,7 +1809,7 @@ function demoTraj(){const path=[];for(let h=0;h<=48;h++)path.push({lat:S.home.la
 const VALLEYS=[['Inntal bei Oberaudorf',47.648,12.172,20],['Inntal bei Innsbruck',47.27,11.40,75],['Isartal bei Lenggries',47.68,11.57,0],['Loisachtal bei Garmisch',47.49,11.10,20],['Achental bei Unterwössen',47.73,12.46,0],['Saalachtal bei Bad Reichenhall',47.72,12.88,10],['Salzachtal bei Golling',47.60,13.17,0],['Illertal bei Sonthofen',47.51,10.28,0],['Lechtal bei Reutte',47.49,10.72,30],['Zillertal bei Mayrhofen',47.17,11.86,0],['Ennstal bei Schladming',47.39,13.69,90],['Rheintal bei Chur',46.85,9.53,0]];
 let obState={step:0,hits:null,q:'',busy:false,err:''};
 async function geoSearch(q){const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=de&format=json')).json();return (j.results||[]).map(r=>({name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),info:[r.admin1,r.country].filter(Boolean).join(', ')}))}
-const PRIV='Deine Beobachtungen, Fotos und Flüge bleiben in diesem Browser, es gibt kein Konto und kein Tracking. Für die Wetterdaten schickt die App die Koordinaten deines Orts, deines Tals und der Startplätze an Open-Meteo und Bright Sky (Daten des DWD), und nur wenn du einen Schlüssel einträgst, auch an Paraglidable. Die App liegt auf GitHub Pages, dort wird wie bei jeder Website deine IP-Adresse kurz gespeichert.';
+const PRIV='Deine Beobachtungen, Fotos und Flüge bleiben in diesem Browser, es gibt kein Konto. Die App zählt anonym über GoatCounter, wie oft sie geöffnet wird und welche Bereiche genutzt werden, ohne Cookies und ohne Kennung. Für die Wetterdaten schickt die App die Koordinaten deines Orts, deines Tals und der Startplätze an Open-Meteo und Bright Sky (Daten des DWD), und nur wenn du einen Schlüssel einträgst, auch an Paraglidable. Die App liegt auf GitHub Pages, dort wird wie bei jeder Website deine IP-Adresse kurz gespeichert.';
 function vStart(){
  const s=obState;
  let h='<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(70vw,280px);border-radius:16px"></div>';
@@ -1932,6 +1934,7 @@ async function load(){
  }catch(x){err=x.message||'Verbindung fehlgeschlagen.';D=null}
  show(view);
 }
+if(!DEMO){const gc=document.createElement('script');gc.async=true;gc.src='https://gc.zgo.at/count.js';gc.dataset.goatcounter='https://himmelsspur-app.goatcounter.com/count';gc.dataset.goatcounterSettings='{"no_onload":false}';document.head.appendChild(gc)}
 if(!S.homeSet&&!DEMO) show('start'); else show('heute');
 load();
 }
