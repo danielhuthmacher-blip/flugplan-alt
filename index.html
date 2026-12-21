@@ -303,7 +303,7 @@ function flatChapter(g){const th=g.th, w=g.w15;
  return '<section class="ch" style="--c1:#13806e;--c2:#58b88d"><div class="kick">Kapitel 4 · Vor Ort</div><h2>'+(th?'Thermik über offenem Land':'Wenig Thermik über dem Land')+'</h2><div class="panel light reveal-in"><p style="margin:0">In deiner Gegend gibt es kein großes Gebirgstal und damit keinen Talwind im alpinen Sinn. Hier arbeitet die Sonne über Feldern, Waldrändern, Ortschaften und Hangkanten. '+
   (th?'Das Modell rechnet mittags mit Thermik bis etwa '+fmtM(th.top)+(th.cu?', Quellwolken ab etwa '+fmtM(th.base):', ohne Wolken')+'. ':'')+(w?'In 1.600 m weht es laut Modell mit '+r0(w.ws)+' km/h aus '+DIRTXT(w.wd)+'.':'')+'</p></div>'+
   '<p class="small">Im Flachland löst sich Thermik oft dort ab, wo zwei Flächen aneinanderstoßen: dunkler Acker und Wiese, Wald und Feld, Ortsrand und Wiese. Der Wind am Boden zählt hier mehr als an einem Bergstartplatz, ob an der Winde oder am Hügel.</p>'+
-  '<p class="small">Dein Mini-Auftrag: Such dir eine solche Grenze im Gelände und schau, ob dort Vögel kreisen, Staub aufsteigt oder sich die ersten Wolken bilden.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
+  '<p class="small">Beobachtung vor Ort: Such dir eine solche Grenze im Gelände und schau, ob dort Vögel kreisen, Staub aufsteigt oder sich die ersten Wolken bilden.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
 }
 
 /* ---------- Meteorologie ---------- */
@@ -473,8 +473,8 @@ function resolveText(k,g){
   case 'gewitter':return 'Das Modell rechnet am Nachmittag mit bis zu '+r50(g.capeMax)+' J/kg CAPE. Das ist die Energie, die aufsteigende Luft mitbekommt. Schießen die Quellwolken hoch und bekommen harte Ränder, siehst du diese Energie.';
   case 'foehn':if(REG()==='sued')return 'Das Modell rechnet in Innsbruck mit '+c(-g.fd)+' hPa mehr Luftdruck als in Bozen. Dieses Gefälle drückt die Luft von Norden über den Hauptkamm. Ab etwa 4 hPa kommt der Nordföhn meist bis an den Alpensüdrand, oft mit sehr klarer Sicht in die Ebene.';if(REG()==='flach')return 'Das Modell rechnet in Bozen mit '+c(g.fd)+' hPa mehr Luftdruck als in Innsbruck, in den Alpen weht damit Föhn. Bis ins Flachland reicht er selten. Die Luft über dir kommt aber oft aus derselben Südströmung: mild, trocken, mit weiter Sicht.';
    return 'Das Modell rechnet in Bozen mit '+c(g.fd)+' hPa mehr Luftdruck als in Innsbruck. Dieses Gefälle drückt die Luft über den Hauptkamm. Ab etwa 4 hPa merkt man es auf der Nordseite meist, oft zuerst oben am Berg.';
-  case 'schnee':return 'Das Modell legt die Nullgradgrenze mittags auf etwa '+(g.zero?fmtM(g.zero):'Talhöhe')+'. Schnee fällt meist noch ein paar hundert Meter tiefer, weil die schmelzenden Flocken die Luft um sich herum abkühlen.';
-  case 'front':return 'Das Modell lässt den Druck heute um '+c(Math.abs(g.trend))+' hPa fallen. Fallender Druck und hohe Schleier sind oft die ersten Zeichen einer Front. Die Schleier bestehen aus Eis und ziehen ihr viele Stunden voraus.';
+  case 'schnee':return 'Die Nullgradgrenze liegt laut Modell mittags bei etwa '+(g.zero?fmtM(g.zero):'Talhöhe')+'. Schnee fällt meist noch ein paar hundert Meter tiefer, weil die schmelzenden Flocken die Luft um sich herum abkühlen.';
+  case 'front':return 'Laut Modell fällt der Druck heute um '+c(Math.abs(g.trend))+' hPa. Fallender Druck und hohe Schleier sind oft die ersten Zeichen einer Front. Die Schleier bestehen aus Eis und ziehen ihr viele Stunden voraus.';
   case 'regen':return 'Das Modell rechnet mit '+c(g.pr)+' mm. '+(g.capeMax>300?'Die Luft ist etwas labil, deshalb kommt der Regen eher in Schauern, mit Lücken dazwischen.':'Die Luft ist stabil, deshalb regnet es eher gleichmäßig aus einer flachen Wolkendecke.');
   case 'nebel':return 'Morgens sind Temperatur und Taupunkt fast gleich, die Luft im Kaltluftsee ist gesättigt. Löst sich der Nebel auf, hat die Sonne den Boden so weit erwärmt, dass sich die kalte Luft durchmischt. Hebt er sich nur zu Hochnebel, war die Kraft der Sonne zu schwach.';
   case 'inversion':return g.inv?'Im Modellprofil wird es ab etwa '+fmtM(g.inv.z)+' nach oben um '+c(g.inv.dT)+' °C wärmer statt kälter. Diese Schicht hält die kalte Luft im Tal fest. Dunst und Feuchte sammeln sich darunter und enden an einer scharfen Kante.':'Die vielen tiefen Wolken zeigen, dass die Feuchte unten festsitzt. Darüber liegt meist wärmere, trockene Luft.';
@@ -771,7 +771,7 @@ const BRIDGE={
  'wind>front':'Der kräftige Höhenwind war der Vorbote, jetzt ist die Front da.',
  'quellwolken>front':'Nach den Quellwolken kommt jetzt eine Front.',
  'quellwolken>regen':'Aus den Quellwolken sind Schauer geworden.',
- 'foehn>front':'Gestern Föhn, heute kommt die Front. Nach genau den Vorboten hast du gesucht. Hast du sie kommen sehen?',
+ 'foehn>front':'Gestern Föhn, heute kommt eine Front. Die Vorboten zeigen sich oft zuerst im Westen. Hast du sie kommen sehen?',
  'foehn>regen':'Der Föhn ist zusammengebrochen, jetzt regnet es. Die Luft kommt nicht mehr über die Alpen, sondern von Westen.',
  'foehn>schnee':'Der Föhn ist vorbei, mit der Kaltluft kommt Schnee. So enden Föhnlagen im Winter oft.',
  'front>regen':'Gestern die Vorboten, heute der Regen. Die Front ist da.',
@@ -834,12 +834,12 @@ function headline(k,g){
   case 'gewitter':return pick([{h:'Heute kann es krachen',s:'Das Modell rechnet am Nachmittag mit bis zu '+r50(g.capeMax)+' J/kg labiler Energie (CAPE). Daraus können Gewitter werden. Die schaut man sich vom Boden aus an.'},{h:'Gewitterluft',s:'Laut Modell ist die Luft labil, mit bis zu '+r50(g.capeMax)+' J/kg CAPE. Wenn das stimmt, wachsen die Quellwolken ab Mittag zügig, und am Nachmittag sind Gewitter möglich.'}]);
   case 'foehn':{const f=fdR(g).toFixed(1).replace('.',',');if(REG()==='sued')return pick([{h:'Nordföhn',s:'Das Modell rechnet in Innsbruck mit '+f+' hPa mehr Druck als in Bozen. Dann fällt Luft von Norden über den Hauptkamm, bei dir kommt sie trocken, klar und böig an.'},{h:'Föhn aus Norden',s:'Laut Modell '+f+' hPa Druckunterschied zwischen Innsbruck und Bozen. Nördlich der Alpen staut es, auf deiner Seite fällt die Luft trocken herunter.'}]);if(REG()==='flach')return {h:'Föhn in den Alpen',s:'Das Modell rechnet zwischen Bozen und Innsbruck mit '+f+' hPa Druckunterschied, in den Alpen weht Föhn. Bei dir zeigt er sich höchstens als milde, auffallend klare Luft.'}}
    return pick([{h:'Föhnlage',s:'Das Modell rechnet in Bozen mit '+fd+' hPa mehr Druck als in Innsbruck. Das reicht meist, damit Luft über den Hauptkamm schwappt. Ein Blick nach Süden lohnt sich heute öfter.'},{h:'Der Föhn drückt herein',s:'Laut Modell '+fd+' hPa Druckunterschied zwischen Bozen und Innsbruck. Im Süden staut es, bei uns kommt die Luft trocken und warm herunter.'}]);
-  case 'schnee':return {h:'Schnee bis '+(g.zero?'auf '+fmtM(Math.max(0,g.zero-300)):'ins Tal'),s:'Das Modell legt die Nullgradgrenze mittags auf '+(g.zero?fmtM(g.zero):'Talhöhe')+'. An den Hängen siehst du selbst, wo aus Regen Schnee wird.'};
-  case 'front':return pick([{h:'Eine Front kommt näher',s:'Das Modell lässt den Druck heute um '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa fallen. Eine Front zeigt sich zuerst ganz oben, mit hohen Schleierwolken, lange bevor es regnet.'},{h:'Von Westen zieht es zu',s:'Das Modell rechnet mit '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa Druckfall, eine Front ist im Anmarsch. Die hohen Wolken kommen zuerst.'}]);
+  case 'schnee':return {h:'Schnee bis '+(g.zero?'auf '+fmtM(Math.max(0,g.zero-300)):'ins Tal'),s:'Die Nullgradgrenze liegt laut Modell mittags bei '+(g.zero?fmtM(g.zero):'Talhöhe')+'. An den Hängen siehst du selbst, wo aus Regen Schnee wird.'};
+  case 'front':return pick([{h:'Eine Front kommt näher',s:'Laut Modell fällt der Druck heute um '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa. Eine Front zeigt sich zuerst ganz oben, mit hohen Schleierwolken, lange bevor es regnet.'},{h:'Von Westen zieht es zu',s:'Das Modell rechnet mit '+Math.abs(g.trend).toFixed(1).replace('.',',')+' hPa Druckfall, eine Front ist im Anmarsch. Die hohen Wolken kommen zuerst.'}]);
   case 'regen':return g.capeMax>300?{h:'Schauerwetter',s:'Dunkle Wolken und blaue Lücken wechseln sich ab. Wie schnell das geht, verrät dir, wie labil die Luft ist.'}:{h:'Grau und nass',s:'Eine flache Wolkendecke, Regen ohne große Pausen. So sieht stabile Luft aus.'};
   case 'nebel':return pick([{h:'Nebel am Morgen',s:'Unten liegt ein Kaltluftsee, die Luft darin ist gesättigt. Schafft es die Sonne bis Mittag, ihn aufzulösen?'},{h:'Der Tag beginnt grau',s:'Im Tal sitzt kalte, feuchte Luft fest. Ob die Sonne den Kaltluftsee heute anhebt oder auflöst, siehst du am besten an den Bergen.'}]);
   case 'inversion':return pick([{h:'Inversion über dem Tal',s:g.inv?'Im Modellprofil wird es ab etwa '+fmtM(g.inv.z)+' nach oben wieder wärmer. Darunter staut sich der Dunst, darüber ist die Luft klar.':'Die feuchte, kalte Luft kommt unten nicht weg. Darüber liegt wärmere, trockene Luft.'},{h:'Unten trüb, oben klar',s:g.inv?'Laut Modell hält eine warme Schicht ab etwa '+fmtM(g.inv.z)+' die kalte Luft im Tal fest. Bis dorthin dürfte heute der Dunst reichen.':'Kalte Luft liegt im Tal, warme darüber. Was unten ist, bleibt unten.'}]);
-  case 'quellwolken':return pick([{h:'Quellwolkentag',s:'Das Modell legt die Basis auf etwa '+(th?fmtM(th.base):'–')+'. Unter einer frischen Wolke steht oft ein Bart.'},{h:'Heute gibt es Cumulus',s:'Gerechnete Basis etwa '+(th?fmtM(th.base):'–')+'. Die Wolken zeigen dir, wo die Thermik oben ankommt.'}]);
+  case 'quellwolken':return pick([{h:'Quellwolkentag',s:'Die Basis liegt laut Modell bei etwa '+(th?fmtM(th.base):'–')+'. Unter einer frischen Wolke steht oft ein Bart.'},{h:'Heute gibt es Cumulus',s:'Gerechnete Basis etwa '+(th?fmtM(th.base):'–')+'. Die Wolken zeigen dir, wo die Thermik oben ankommt.'}]);
   case 'talwind':return {h:'Talwindtag',s:vt?.turn?'Laut Modell dreht der Wind im '+S.valley.name+' gegen '+vt.turn+' Uhr taleinwärts. Die Sonne heizt die Hänge, und das Tal saugt Luft aus dem Vorland an.':'Die Sonne heizt die Hänge. Schau, ob der Wind im Tal heute dreht.'};
   case 'blau':return {h:'Blauthermik',s:'Gerechnet ist Thermik bis etwa '+(th?fmtM(th.top):'–')+', aber keine Wolken. Vögel und Dunst zeigen dir, wo es steigt.'};
   case 'wind':return pick([{h:'Oben bläst es',s:g.w7?'Das Modell rechnet in 3.000 m mit '+r0(g.w7.ws)+' km/h aus '+DIRTXT(g.w7.wd)+'. Am Boden merkst du davon wenig.':'Zwischen Boden und Höhe dreht der Wind.'},{h:'Unten ruhig, oben Wind',s:g.w7?'Gerechnet: '+r0(g.w7.ws)+' km/h aus '+DIRTXT(g.w7.wd)+' in 3.000 m. Am Boden ist davon kaum etwas zu spüren, im Flug schon.':'Zwischen Boden und Höhe dreht der Wind.'}]);
@@ -878,7 +878,7 @@ function alpsScene(kind,fd){ // Querschnitt Nord (links) nach Süd (rechts)
  if(REG()==='flach') s=s.replace('Norden · du','Norden · Richtung du');
  return s+'</svg>';
 }
-function streak(){let n=0;for(let d=new Date();;d=addDays(d,-1)){const r=S.days[dayKey(d)];if(r&&(r.found?.length||r.seen)){n++;continue}if(n===0&&dayKey(d)===dayKey()) continue;break}return n}
+function streak(){let n=0;for(let d=new Date();;d=addDays(d,-1)){const r=S.days[dayKey(d)];if(r&&(r.found?.length||r.seen)&&!(r.found?.length===1&&r.found[0]==='Kann ich nicht beurteilen')){n++;continue}if(n===0&&dayKey(d)===dayKey()) continue;break}return n}
 const PDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('flugplan',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('photos').objectStore('photos').get(k);q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return []}},
  async put(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
@@ -916,7 +916,7 @@ function vHeute(){
  h+='<section class="ch cover" id="cover" style="--c1:'+M[0]+';--c2:'+M[1]+(P?';background-image:url(img/'+P[0]+'.jpg)':'')+'">'+(P?'':'<svg class="coverSky" viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+skySVG(nowH,g.th)+'</svg>')+
   '<div class="credit" id="coverCredit">'+(P?'Foto: <a href="'+P[3]+'" target="_blank" rel="noopener">'+esc(P[1])+'</a>, '+P[2]:'')+'</div>'+
   '<div class="kick">'+esc(S.home.name)+' · '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+(DEMO?' · Demo':'')+'</div>'+
-  '<h1>'+esc(H.h)+'</h1><p>'+esc(H.s)+'</p>'+extrasHTML(k,g,day)+(n&&yR?.seen?'<p class="small" style="opacity:.92">Gestern hast du entdeckt: '+esc(yR.seen)+'.</p>':'')+((b=>b?'<div class="panel" style="margin:4px 0 10px"><div class="kick" style="opacity:.9">Gestern → heute</div><p style="margin:.3em 0 0;font-size:16px">'+esc(b)+'</p>'+(yR?.seen?'<p class="small" style="margin:.4em 0 0;opacity:.9">Gestern hast du entdeckt: '+esc(yR.seen)+'.</p>':'')+'</div>':'')(bridgeText(k)))+'<div class="chips">'+facts.map(f=>'<span class="chip">'+esc(f)+'</span>').join('')+(streak()>1?'<span class="chip">🔭 '+streak()+' Tage am Himmel</span>':'')+'</div>'+([0,1].includes(new Date().getDay())?'<p style="margin:10px 0 0"><button class="cta" data-v="woche">📖 Dein Wochenrückblick ist da</button></p>':'')+
+  '<h1>'+esc(H.h)+'</h1><p>'+esc(H.s)+'</p>'+extrasHTML(k,g,day)+(n&&yR?.seen?'<p class="small" style="opacity:.92">Gestern hast du entdeckt: '+esc(yR.seen)+'.</p>':'')+((b=>b?'<div class="panel" style="margin:4px 0 10px"><div class="kick" style="opacity:.9">Gestern → heute</div><p style="margin:.3em 0 0;font-size:16px">'+esc(b)+'</p>'+(yR?.seen?'<p class="small" style="margin:.4em 0 0;opacity:.9">Gestern hast du entdeckt: '+esc(yR.seen)+'.</p>':'')+'</div>':'')(bridgeText(k)))+'<div class="chips">'+facts.map(f=>'<span class="chip">'+esc(f)+'</span>').join('')+(streak()>1?'<span class="chip">🔭 '+streak()+' Tage in Folge beobachtet</span>':'')+'</div>'+([0,1].includes(new Date().getDay())?'<p style="margin:10px 0 0"><button class="cta" data-v="woche">📖 Dein Wochenrückblick ist da</button></p>':'')+
   (S.homeSet?'':'<p class="small" style="opacity:.9">Noch rechnet die App mit München. <button class="linkbtn" data-v="mehr">Deinen Ort einstellen</button></p>')+
   '<div class="next">Die Geschichte des Tages ↓</div></section>';
  // 1 Europa
@@ -929,7 +929,7 @@ function vHeute(){
   (D.dwd?'<details style="margin-top:8px"><summary>Was der DWD schreibt</summary><p class="small" style="white-space:pre-line">'+esc(D.dwd)+'</p></details>':'')+'</div>':'<p class="small">Die Europakarte lädt noch …</p>')+
   '<div class="next">Weiter zu den Alpen ↓</div></section>';
  // 2 Alpen
- const a=steps[1], alpH={'Kaum Strömung':'Über den Alpen ist es still','Von Süden über die Alpen':'Föhn über dem Hauptkamm','Von Norden gegen die Alpen':'Die Alpen stauen die Luft','Entlang der Alpen':'Die Luft streift die Alpen entlang'}[a.truth];
+ const a=steps[1], alpH={'Kaum Strömung':'Über den Alpen ist es still','Von Süden über die Alpen':'Föhn über dem Hauptkamm','Von Norden gegen die Alpen':'Die Alpen stauen die Luft','Entlang der Alpen':'Strömung entlang des Alpenrands'}[a.truth];
  h+='<section class="ch" '+st('#2d4f7c','#6a8fbf')+'><div class="kick">Kapitel 2 · Alpen</div><h2>'+esc(alpH)+'</h2><div class="reveal-in">'+alpsScene(a.truth,g.fd)+'</div><p>'+a.answer+'</p>'+(E?.deep?'<div class="panel light reveal-in"><div class="kick" style="color:var(--alp)">Heute tiefer</div><p style="margin:.4em 0 0">'+esc(E.deep)+'</p></div>':'')+'<div class="next">Und bei dir? ↓</div></section>';
  // 3 Dein Himmel: Auftrag
  const hrs=g.all.filter(x=>x.hr>=8&&x.hr<=19);
@@ -942,7 +942,7 @@ function vHeute(){
   (done?'<div class="panel light reveal-card" id="reveal"><div class="kick" style="color:var(--alp)">🔭 Das steckt dahinter</div><p style="margin:.4em 0">'+esc(E?.res?E.res(g,y):resolveText(k,g))+'</p>'+(seasonLine(k)?'<p class="small" style="margin:0 0 8px">'+esc(seasonLine(k))+'</p>':'')+((e=>obsVerdict(R,T,e))((()=>{try{return E?(E.exp?E.exp(g,y):null):EXPECT[k]?.(g)}catch(x){return null}})()))+(R.found.includes(UNCLEAR)?'':'<div class="opts" style="margin:0 0 8px;align-items:center"><span class="small">Wie sicher bist du?</span>'+[['sicher','Sicher gesehen'],['vermutet','Vermute ich']].map(([k,t])=>'<button class="opt'+((R.sure||'sicher')===k?' on':'')+'" data-sure="'+k+'" style="min-height:34px;padding:4px 12px">'+t+'</button>').join('')+'</div>')+'<p class="small" style="margin:0 0 12px">Dein Fund: '+esc(R.found.join(', '))+'. Wenn sich der Himmel ändert, tipp einfach neu.</p><button class="cta dark" data-goto="4">Weiter: was macht dein Tal? ↓</button></div>':'<div class="next">Tipp an, was du siehst. Dann erfährst du, was dahintersteckt.</div>')+'</section>';
  // 4 Tal
  const v=steps[3], vt=g.vt;
- if(REG()==='flach'||S.valleyNone) h+=flatChapter(g); else h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr dreht der Talwind ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Dein Mini-Auftrag: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
+ if(REG()==='flach'||S.valleyNone) h+=flatChapter(g); else h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr dreht der Talwind ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Beobachtung vor Ort: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
  // 5 Prognose-Sicherheit
  try{h+=modelChapter(day,k)}catch(x){}
  // 6 Fliegen
@@ -991,7 +991,7 @@ function bigToSmall(g,day){
  alpTxt=ALP_R||alpTxt;
  const lay=g.inv?' Im Modellprofil wird es ab etwa '+fmtM(g.inv.z)+' nach oben wieder wärmer. Bis dorthin dürften Thermik und Dunst reichen.':'';
  steps.push({title:'Alpen: Anströmung und Föhn',q:'Wie trifft die Luft heute auf die Alpen?',opts:['Von Norden gegen die Alpen','Von Süden über die Alpen','Entlang der Alpen','Kaum Strömung'],truth:s2T,
-  answer:esc((w7?'Das Modell rechnet in 3.000 m mit '+r0(w7.ws)+' km/h aus '+DIRTXT(w7.wd)+'. ':'')+alpTxt+(g.zero?' Die Nullgradgrenze legt das Modell mittags auf etwa '+fmtM(g.zero)+'.':'')+lay)});
+  answer:esc((w7?'Das Modell rechnet in 3.000 m mit '+r0(w7.ws)+' km/h aus '+DIRTXT(w7.wd)+'. ':'')+alpTxt+(g.zero?' Die Nullgradgrenze liegt laut Modell mittags bei etwa '+fmtM(g.zero)+'.':'')+lay)});
  // 3 Vor Ort
  const seg=[['Vormittag',8,11],['Mittag',11,14],['Nachmittag',14,18]].map(([n,a,b])=>{const r=g.all.filter(h=>h.hr>=a&&h.hr<b);return [n,r.reduce((s,h)=>s+h.cc,0)/(r.length||1)]});
  const ccs=seg.map(x=>x[1]); const s3T=Math.max(...ccs)-Math.min(...ccs)<15?'Bleibt gleich':seg[ccs.indexOf(Math.max(...ccs))][0];
@@ -1028,7 +1028,7 @@ function vFliegen(){
  // Wind in Starthöhe über der Region
  const hp=D.pts[0], mids=[10,11,12,13,14,15,16].map(hr=>at(hp,day,hr)).filter(Boolean).map(h=>windAt(h,1500,hp.z0));
  const mw=mids.length?vmean(mids):null;
- let h='<h1 style="margin-top:calc(20px + env(safe-area-inset-top))">Wo passt '+dl+' der Wind?</h1>';
+ let h='<h1 style="margin-top:calc(20px + env(safe-area-inset-top))">Wo geht '+dl+' was?</h1>';
  h+='<div class="opts">'+['Heute','Morgen','Übermorgen'].map((t,i)=>'<button class="opt'+(fday===i?' on':'')+'" data-fday="'+i+'">'+t+'</button>').join('')+'</div>';
  if(mw) h+='<section class="card" style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center">'+rose([],mw,72)+'<div><h3 style="margin:0">'+(mw.ws>=6?'Auf Starthöhe meist '+r0(mw.ws)+' km/h aus '+DIRTXT(mw.wd):'Auf Starthöhe kaum Wind')+'</h3><p class="small" style="margin:4px 0 0">'+
   (mw.ws>=6?'Dazu passen Startplätze, die nach '+DIRTXT(mw.wd)+' ausgerichtet sind'+(mw.ws<12?'. Bei so wenig Wind zählt auch die Sonne am Hang.':'.'):'Die Sonne entscheidet: vormittags Osthänge, mittags Südhänge, nachmittags Westhänge.')+'</p></div></section>';
@@ -1065,7 +1065,7 @@ function vJournal(){
  {const ms=mapSummary();h+='<div class="card wmap"><h3 style="margin-top:0">Deine Wetterkarte</h3><p class="small" style="margin:0 0 6px">Jeder Kreis ist eine Wetterlage, die Zahl zeigt, wie oft du sie beobachtet hast. Durchgezogene Pfeile sind Übergänge, die du selbst erlebt hast, gestrichelte die typischen Wege des Wetters, die noch auf dich warten.</p>'+weatherMapSVG(true)+
   '<p style="margin:8px 0 0"><b>'+ms.kinds+' von 12</b> Wetterlagen, <b>'+ms.days+'</b> Beobachtungstage, <b>'+ms.tr+'</b> erlebte Übergänge.</p>'+(ms.miss.length?'<p class="small" style="margin:4px 0 0">Noch nicht erlebt: '+esc(ms.miss.map(x=>TNAME[x]).join(', '))+'. Wenn eine davon kommt, erzählt die App sie dir als neue Geschichte.</p>':'<p class="small">Alle zwölf erlebt. Jetzt geht es um die seltenen Übergänge.</p>')+'</div>';}
  if(!items.length) h+='<div class="card"><p>Noch leer. Lies auf „Heute“ die Geschichte des Tages, schau raus und tipp an, was du entdeckt hast. Jeder Tag landet hier, mit deinen Fotos.</p><p><button class="btn" data-v="heute">Zur Geschichte von heute</button></p></div>';
- items.forEach(([d,r])=>{h+='<div class="card"><p class="mute">'+new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+'</p><h3>'+esc(TOPICS[r.topic]?.t||r.topic)+'</h3>'+(r.seen?'<p class="small">'+(r.guess?'<b>Vermutet:</b> '+esc(r.guess)+' · ':'')+'<b>Entdeckt:</b> '+esc(r.seen)+'</p>':'')+'<div class="jthumbs" data-photos="'+d+'"></div>'+(r.model?'<p class="small">'+esc(r.model)+'</p>':'')+(r.note?'<p><b>Mitgenommen:</b> '+esc(r.note)+'</p>':'')+'</div>'});
+ items.forEach(([d,r])=>{h+='<div class="card"><p class="mute">'+new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+'</p><h3>'+esc(TOPICS[r.topic]?.t||r.topic)+'</h3>'+(r.seen?'<p class="small">'+(r.guess?'<b>Getippt:</b> '+esc(r.guess)+' · ':'')+(()=>{const f=r.found||[],o=f.filter(x=>x!=='Kann ich nicht beurteilen'&&x!=='Sieht anders aus');return f.length===1&&f[0]==='Kann ich nicht beurteilen'?'<b>Offen:</b> noch nicht sicher beurteilbar':!o.length&&f.includes('Sieht anders aus')?'<b>Abweichende Beobachtung:</b> andere Entwicklung festgestellt':'<b>Beobachtet'+(r.sure==='vermutet'?' (unsicher)':'')+':</b> '+esc(o.length?o.join(', '):r.seen)})()+'</p>':'')+'<div class="jthumbs" data-photos="'+d+'"></div>'+(r.model?'<p class="small">'+esc(r.model)+'</p>':'')+(r.note?'<p><b>Mitgenommen:</b> '+esc(r.note)+'</p>':'')+'</div>'});
  h+='<div class="card"><h3>Sicherung</h3><p class="small">Deine Daten liegen nur in diesem Browser. Sichere sie ab und zu. Fotos bleiben im Browser und sind in der Sicherung nicht enthalten.</p><div class="opts"><button class="btn ghost" data-act="export">Sicherung herunterladen</button><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">Sicherung laden<input type="file" id="imp" accept="application/json" hidden></label></div></div>';
  return h;
 }
@@ -1282,7 +1282,7 @@ const TURN={
  'wind>front':'Auf den Höhenwind folgte die Front.',
  'quellwolken>front':'Nach den Quellwolken kam eine Front.',
  'quellwolken>regen':'Aus den Quellwolken wurden Schauer.',
- 'foehn>front':'Der Föhn brach zusammen, und die Front kam, nach deren Vorboten du gesucht hattest.',
+ 'foehn>front':'Der Föhn brach zusammen, und eine Front zog heran.',
  'foehn>regen':'Der Föhn brach zusammen, und es fing an zu regnen. Die Luft kam jetzt von Westen.',
  'foehn>schnee':'Der Föhn brach zusammen, mit der Kaltluft kam Schnee.',
  'front>regen':'Nach den Vorboten kam der Regen, die Front hatte die Alpen erreicht.',
@@ -1306,7 +1306,7 @@ const TURN={
  'gewitter>quellwolken':'Die Gewitter hatten die Luft beruhigt, die Wolken blieben kleiner.',
  'ruhig>blau':'Das Hoch blieb, aber die Sonne heizte jetzt kräftig, Thermik ohne Wolken.',
  'blau>ruhig':'Die Thermik schlief ein, das Hoch drückte die Luft von oben zusammen.'};
-const ACT={nebel:'Im Nebel',inversion:'Die Inversion',ruhig:'Das Hoch',foehn:'Der Föhn',front:'Die Front',regen:'Der Regen',schnee:'Der Schnee',quellwolken:'Die Quellwolken',gewitter:'Die Gewitter',blau:'Blauthermik',talwind:'Der Talwind',wind:'Der Höhenwind'};
+const ACT={nebel:'Nebel in den Tälern',inversion:'Kalte Luft im Tal',ruhig:'Ruhiges Hochdruckwetter',foehn:'Föhn',front:'Eine Front zieht durch',regen:'Regen',schnee:'Schnee',quellwolken:'Quellwolken',gewitter:'Gewitter',blau:'Thermik ohne Wolken',talwind:'Talwind',wind:'Kräftiger Höhenwind'};
 const OPEN={nebel:'lag Nebel in den Tälern, und die Sonne brauchte lange.',
  inversion:'lag kalte Luft im Tal, darüber eine wärmere Schicht. Dazwischen sammelte sich der Dunst.',
  ruhig:'bestimmte ein Hoch das Wetter. Die Luft sank ab, und der Himmel blieb leer.',
@@ -1324,7 +1324,7 @@ function measureTxt(k,ds){
  const O=W.obs,T=W.top,o=ds.filter(d=>O[d]);if(!o.length)return '';
  const mx=f=>o.reduce((a,d)=>f(d)>f(a)?d:a), sum=f=>o.reduce((s,d)=>s+f(d),0);
  if(k==='inversion'||k==='nebel'){const d=mx(d=>O[d].tmax);const t=T[d]?.tmax;const diff=isFinite(t)?O[d].tmax-t:null, sun=sum(d=>O[d].sun);
-  return 'Im Tal kam das Thermometer nicht über '+r0(O[d].tmax)+' °C'+(diff==null?'. ':', oben auf der Zugspitze waren es '+r0(t)+' °C. '+(diff<12?'Nur '+r0(diff)+' Grad Unterschied auf 2.400 Höhenmeter, normal wären rund 15. Das ist die Inversion, gemessen. ':'Ein ganz normaler Unterschied von '+r0(diff)+' Grad. Die kalte Luft lag also flach und wurde am Nachmittag zumindest zeitweise durchmischt. '))+(sun<2?'Sonne gab es insgesamt nur '+f1(sun)+' Stunden.':'Immerhin kam die Sonne '+f1(sun)+' Stunden durch.')}
+  return 'Im Tal kam das Thermometer nicht über '+r0(O[d].tmax)+' °C'+(diff==null?'. ':', oben auf der Zugspitze waren es '+r0(t)+' °C. '+(diff<12?'Nur '+r0(diff)+' Grad Unterschied auf 2.400 Höhenmeter, normal wären rund 15. Das ist ein Hinweis auf eine stabile Schichtung, eine Inversion ist wahrscheinlich. Genauer zeigt es das Temperaturprofil in der Höhe. ':'Ein ganz normaler Unterschied von '+r0(diff)+' Grad. Die kalte Luft lag vermutlich flach und wurde am Nachmittag zumindest zeitweise durchmischt. '))+(sun<2?'Sonne gab es insgesamt nur '+f1(sun)+' Stunden.':'Immerhin kam die Sonne '+f1(sun)+' Stunden durch.')}
  if(k==='foehn'){const d=mx(d=>O[d].tmax),g=mx(d=>O[d].gust);return 'Am '+wd(d)+' stieg das Thermometer im Tal auf '+r0(O[d].tmax)+' °C, mitten im Winter. Die stärkste Böe kam am '+wd(g)+' mit '+r0(O[g].gust)+' km/h'+(T[g]?.gust?', auf der Zugspitze waren es '+r0(T[g].gust)+' km/h':'')+'.'}
  if(k==='front'||k==='regen'||k==='schnee'){const p=sum(d=>O[d].pr),d=mx(d=>O[d].pr);return p>=1?'Insgesamt fielen '+f1(p)+' mm Regen'+(o.length>1?', die meisten am '+wd(d)+' ('+f1(O[d].pr)+' mm)':'')+'.':'Am Ende fiel kaum etwas, nur '+f1(p)+' mm. Die Front blieb harmloser, als sie aussah.'}
  if(k==='wind'){const g=mx(d=>T[d]?.gust??O[d].gust);return 'Auf der Zugspitze erreichten die Böen am '+wd(g)+' '+r0(T[g]?.gust??O[g].gust)+' km/h, unten im Tal nur '+r0(O[g].gust)+' km/h.'}
@@ -1334,14 +1334,14 @@ function forecastTxt(k,ds){
  const O=W.obs,F=W.fc,c=ds.filter(d=>O[d]&&F[d]&&isFinite(F[d].t3)&&isFinite(O[d].tmax));if(!c.length)return '';
  const m=c.reduce((a,d)=>Math.abs(F[d].t3-O[d].tmax)>Math.abs(F[a].t3-O[a].tmax)?d:a),dv=O[m].tmax-F[m].t3;
  const rain=c.find(d=>O[d].pr>=2&&F[d].p3<0.5),dry=c.find(d=>O[d].pr<0.3&&F[d].p3>=3);
- if(Math.abs(dv)>=3) return '<b>Und hier lag das Modell daneben:</b> Drei Tage vorher hatte es für '+wd(m)+' '+r0(F[m].t3)+' °C ausgerechnet, gemessen wurden '+r0(O[m].tmax)+' °C. '+(MISSWHY[k]||'')+(isFinite(F[m].t1)&&Math.abs(O[m].tmax-F[m].t1)<Math.abs(dv)-1?' Am Vorabend hatte es sich auf '+r0(F[m].t1)+' °C korrigiert.':'');
- if(rain) return '<b>Überraschung:</b> Für '+wd(rain)+' war drei Tage vorher kein Regen angesagt, gemessen wurden '+f1(O[rain].pr)+' mm. '+(MISSWHY[k]||'');
- if(dry) return '<b>Falscher Alarm:</b> Für '+wd(dry)+' hatte das Modell '+f1(F[dry].p3)+' mm Regen angekündigt, es blieb trocken.';
- return 'Das Modell hatte das gut vorhergesehen. Drei Tage vorher lag es nur '+(Math.abs(dv)<1?'kaum ein Grad':'höchstens '+r0(Math.abs(dv))+' Grad')+' daneben.';
+ if(Math.abs(dv)>=3) return '<b>Prognose und Messung:</b> Die Prognose von drei Tagen vorher lag für '+wd(m)+' bei '+r0(F[m].t3)+' °C, gemessen wurden '+r0(O[m].tmax)+' °C. '+(MISSWHY[k]||'')+(isFinite(F[m].t1)&&Math.abs(O[m].tmax-F[m].t1)<Math.abs(dv)-1?' Die Prognose vom Vorabend lag mit '+r0(F[m].t1)+' °C schon näher dran.':'');
+ if(rain) return '<b>Prognose und Messung:</b> Für '+wd(rain)+' war drei Tage vorher kein Regen angesagt, gemessen wurden '+f1(O[rain].pr)+' mm. '+(MISSWHY[k]||'');
+ if(dry) return '<b>Prognose und Messung:</b> Für '+wd(dry)+' lag die Prognose bei '+f1(F[dry].p3)+' mm Regen, es blieb trocken.';
+ return 'Die Prognose von drei Tagen vorher lag '+(Math.abs(dv)<1?'kaum ein Grad':'höchstens '+r0(Math.abs(dv))+' Grad')+' neben der Messung.';
 }
-function youTxt(ds){const m=ds.filter(d=>S.days[d]?.seen||S.days[d]?.found?.length);
+function youTxt(ds){const m=ds.filter(d=>(S.days[d]?.seen||S.days[d]?.found?.length)&&!(S.days[d]?.found?.length===1&&S.days[d].found[0]==='Kann ich nicht beurteilen'));
  if(!m.length) return '';
- return '<p><b>Du warst dabei.</b> '+m.map(d=>{const R=S.days[d];return 'Am '+wd(d)+' hast du „'+esc(R.seen||R.found.join(', '))+'“ entdeckt'+(R.note?' und notiert: „'+esc(R.note)+'“':'')}).join('. ')+'.</p><div class="thumbs" style="margin:6px 0" data-photos="'+m[0]+'"></div>'+m.slice(1).map(d=>'<div class="thumbs" style="margin:6px 0" data-photos="'+d+'"></div>').join('');}
+ return '<p><b>Deine Beobachtungen:</b> '+m.map(d=>{const R=S.days[d];return 'Am '+wd(d)+' hast du „'+esc(R.seen||R.found.join(', '))+'“ entdeckt'+(R.note?' und notiert: „'+esc(R.note)+'“':'')}).join('. ')+'.</p><div class="thumbs" style="margin:6px 0" data-photos="'+m[0]+'"></div>'+m.slice(1).map(d=>'<div class="thumbs" style="margin:6px 0" data-photos="'+d+'"></div>').join('');}
 function synOf(pt,days){const o={};for(const d of days){const H=pt.hours.filter(h=>h.day===d);if(!H.length)continue;
  const t=H.map(h=>lvl(h,850)?.T).filter(isFinite),w=H.map(h=>lvl(h,700)).filter(l=>l&&isFinite(l.ws));
  const u=w.reduce((s,l)=>s+l.ws*Math.sin(l.wd*Math.PI/180),0)/Math.max(1,w.length),v=w.reduce((s,l)=>s+l.ws*Math.cos(l.wd*Math.PI/180),0)/Math.max(1,w.length);
@@ -1357,45 +1357,46 @@ function airTxt(a,said){said=said||new Set();const S7=W.syn||{},ds=a.ds.filter(d
  else{const src=wd>=200&&wd<290?['Südwesten','vom Atlantik über Frankreich',t>-2?'milde, feuchte Atlantikluft':'Atlantikluft, die auf ihrem Weg abgekühlt ist']:
    (wd>=290||wd<20)?['Nordwesten','von der Nordsee, mit Ursprung weit im Norden',t<-6?'kalte Meeresluft polaren Ursprungs':'kühle, feuchte Meeresluft']:
    wd>=20&&wd<110?['Osten','über das osteuropäische Festland',t<-6?'trockene Kaltluft vom Kontinent':'trockene Festlandsluft']:
-   ['Süden','vom Mittelmeer',t>0?'warme Luft subtropischen Ursprungs':'Mittelmeerluft'];
-  s+='Die Luft kam in 3.000 m aus '+src[0]+', '+src[1]+': '+src[2]+'. In 1.500 m hatte sie im Schnitt '+r0(t)+' °C. ';}
+   ['Süden','grob aus Richtung Mittelmeer',t>0?'vermutlich warme Luft subtropischen Ursprungs':'vermutlich Mittelmeerluft'];
+  s+='Der Wind in 3.000 m kam aus '+src[0]+', '+src[1]+', '+src[2]+'. In 1.500 m hatte die Luft im Schnitt '+r0(t)+' °C. ';}
  return s;}
+let FT_SAID=new Set();
 function frontTxt(a,prevDay){const S7=W.syn||{};let s='';
  const all=[prevDay,...a.ds].filter(d=>S7[d]);
  for(let i=1;i<all.length;i++){const d=all[i],dT=S7[d].t850-S7[all[i-1]].t850,cl=S7[d].mid+S7[d].high;
   if(dT>=3&&(cl>=90||S7[d].pr>=1)) s+='Am '+wd(d)+' glitt wärmere Luft auf die kalte am Boden auf: eine Warmfront. In 1.500 m wurde es '+r0(dT)+' Grad wärmer. Die warme Luft steigt dabei langsam schräg nach oben und kühlt ab, so entstehen die flachen, grauen Schichtwolken'+(S7[d].pr>=1?' und der gleichmäßige Landregen':'')+'. ';
-  else if(dT>=3) s+='Am '+wd(d)+' wurde es in der Höhe deutlich wärmer, um '+r0(dT)+' Grad in 1.500 m. Eine wärmere Luftmasse hatte übernommen. ';
+  else if(dT>=3){s+=FT_SAID.has('warm')?'Auch am '+wd(d)+' legte die Temperatur in 1.500 m noch einmal um '+r0(dT)+' Grad zu. ':'Am '+wd(d)+' wurde es in der Höhe deutlich wärmer, um '+r0(dT)+' Grad in 1.500 m. Vermutlich hatte eine wärmere Luftmasse übernommen. ';FT_SAID.add('warm')}
   else if(dT<=-4) s+='Am '+wd(d)+' schob sich kalte Luft wie ein Keil unter die warme: eine Kaltfront. In 1.500 m wurde es '+r0(-dT)+' Grad kälter'+(S7[d].d10!=null&&S7[d].d10>=270?', und der Wind drehte auf West bis Nordwest':'')+'. Die warme Luft wird dabei schlagartig gehoben, daher kommen Schauer, Böen und danach oft glasklare Sicht. ';}
  return s;}
 const CONNECT=['Es begann so: ','Dann ','Danach ','Und dann ','Schließlich '];
 function vWoche(){
- if(!W){loadWeek();if(W) return vWoche();return '<div class="story"><section class="ch" style="--c1:#1d2b4a;--c2:#4a3f7a"><div class="kick">Wochenrückblick</div><h1>Deine Woche wird erzählt …</h1><p>Die App holt Messwerte vom DWD, alte Prognosen und die Wetterlagen der letzten sieben Tage. Das dauert etwa 20 Sekunden.</p></section></div>'}
+ if(!W){loadWeek();if(W) return vWoche();return '<div class="story"><section class="ch" style="--c1:#1d2b4a;--c2:#4a3f7a"><div class="kick">Wochenrückblick</div><h1>Wochenrückblick wird erstellt …</h1><p>Die App holt Messwerte vom DWD, alte Prognosen und die Wetterlagen der letzten sieben Tage. Das dauert etwa 20 Sekunden.</p></section></div>'}
  const st=W.story, acts=[];st.forEach(x=>{const l=acts.at(-1);if(l&&l.k===x.k)l.ds.push(x.day);else acts.push({k:x.k,ds:[x.day]})});
  const O=W.obs,F=W.fc,c=W.days.filter(d=>O[d]&&F[d]&&isFinite(F[d].t3)&&isFinite(O[d].tmax));
  const miss=c.length?c.reduce((a,d)=>Math.abs(F[d].t3-O[d].tmax)>Math.abs(F[a].t3-O[a].tmax)?d:a):null, mv=miss?O[miss].tmax-F[miss].t3:0;
  const od=W.days.filter(d=>O[d]), gust=od.length?od.reduce((a,d)=>O[d].gust>O[a].gust?d:a):null, wet=od.length?od.reduce((a,d)=>O[d].pr>O[a].pr?d:a):null;
- const hook=Math.abs(mv)>=3?'Die Woche, in der sich das Modell um '+r0(Math.abs(mv))+' Grad verschätzte':gust&&O[gust].gust>=60?'Die Woche mit Böen bis '+r0(O[gust].gust)+' km/h':wet&&O[wet].pr>=10?'Die Woche, in der '+f1(O[wet].pr)+' mm an einem Tag fielen':acts.length>=3?'Eine Woche, '+acts.length+' Wetterlagen':'Eine Woche, eine Wetterlage';
+ const hook=acts.length>=2&&acts[0].k!==acts.at(-1).k?'Eine Woche zwischen '+TNAME[acts[0].k]+' und '+TNAME[acts.at(-1).k]:Math.abs(mv)>=3?'Eine Woche mit '+r0(Math.abs(mv))+' Grad Prognoseabweichung':gust&&O[gust].gust>=60?'Die Woche mit Böen bis '+r0(O[gust].gust)+' km/h':wet&&O[wet].pr>=10?'Die Woche, in der '+f1(O[wet].pr)+' mm an einem Tag fielen':acts.length>=3?'Eine Woche, '+acts.length+' Wetterlagen':'Eine Woche, eine Wetterlage';
  const range=new Date(W.a+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' bis '+new Date(W.b+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'});
  const fl=(S.flights||[]).filter(f=>f.date>=W.a&&f.date<=W.b), M0=MOOD[acts[0]?.k]||MOOD.ruhig, ML=MOOD[acts.at(-1)?.k]||MOOD.ruhig;
  let h='<div class="prog" aria-hidden="true">'+'<i></i>'.repeat(acts.length+2)+'</div><div class="story longread" style="--c1:'+M0[0]+';--c2:'+ML[1]+'">';
- h+='<section class="ch cover" style="--c1:'+M0[0]+';--c2:'+M0[1]+';min-height:calc(100svh - 56px)"><button class="linkbtn back" data-v="journal">← Journal</button><div class="kick">Wochenrückblick · '+esc(range)+'</div><h1>'+esc(hook)+'</h1><p>'+esc(acts.map(a=>ACT[a.k]).join(' · '))+'</p><p class="small" style="opacity:.9">Erzählt aus dem, was die Stationen gemessen haben, was das Modell vorher gesagt hat, und was du gesehen hast.</p><div class="next">Lies die Geschichte ↓</div></section>';
- const said=new Set();
+ h+='<section class="ch cover" style="--c1:'+M0[0]+';--c2:'+M0[1]+';min-height:calc(100svh - 56px)"><button class="linkbtn back" data-v="journal">← Journal</button><div class="kick">Wochenrückblick · '+esc(range)+'</div><h1>'+esc(hook)+'</h1><p>'+esc(acts.map(a=>ACT[a.k]).join(' · '))+'</p><p class="small" style="opacity:.9">Zusammengestellt aus Messwerten der DWD-Stationen, den Prognosen der Vortage und deinen Beobachtungen.</p><div class="next">Zum Wochenverlauf ↓</div></section>';
+ const said=new Set(); FT_SAID=new Set();
  acts.forEach((a,i)=>{const M=MOOD[a.k]||MOOD.ruhig,P=PHOTO[a.k],next=acts[i+1],prevDay=dayKey(addDays(new Date(a.ds[0]+'T12:00'),-1));
-  const scene=spanTxt(a.ds)+' '+OPEN[a.k];
+  const scene=spanTxt(a.ds)+' '+(REG()==='sued'&&a.k==='foehn'?swapNS(OPEN[a.k]):OPEN[a.k]);
   const why=airTxt(a,said)+frontTxt(a,prevDay)+(a.k==='foehn'?(()=>{const g=Math.max(...st.filter(x=>a.ds.includes(x.day)).map(x=>x.g?.fd||0));return g>0?'Zwischen Bozen und Innsbruck lagen bis zu '+f1(g)+' hPa Druckunterschied. Er presste die Luft über den Alpenhauptkamm. Im Süden regnete sie sich aus, bei uns kam sie trocken und warm herunter. ':''})():'');
   const ft=forecastTxt(a.k,a.ds).replace(/<\/?b>/g,'');
   h+='<section class="ch act" style="--c1:'+M[0]+';--c2:'+M[1]+'">'+(P?'<div class="actimg" style="background-image:url(img/'+P[0]+'.jpg)"><span>Foto: '+esc(P[1])+', '+P[2]+'</span></div>':'')+
-   '<div class="kick">Akt '+(i+1)+' · '+esc(a.ds.length===1?wd(a.ds[0]):wds(a.ds[0])+' bis '+wds(a.ds.at(-1)))+'</div><h2>'+esc(ACT[a.k])+'</h2>'+
+   '<div class="kick">'+esc(a.ds.length===1?wd(a.ds[0]):wds(a.ds[0])+' bis '+wds(a.ds.at(-1)))+'</div><h2>'+esc(ACT[a.k])+'</h2>'+
    '<p>'+esc(scene[0].toUpperCase()+scene.slice(1))+'</p>'+(why?'<p class="why">'+esc(why)+'</p>':'')+
    '<p>'+esc(measureTxt(a.k,a.ds))+(ft?' '+esc(ft):'')+'</p>'+youTxt(a.ds)+
    fl.filter(f=>a.ds.includes(f.date)).map(f=>'<button class="panel fbtn" data-flight="'+f.id+'">🪂 Mittendrin bist du geflogen: '+esc(f.site)+', '+hm(f.st.dur)+', bester Bart '+f1(f.st.bestClimb)+' m/s →</button>').join('')+
-   (next?'<p class="turn">Doch am '+wd(next.ds[0])+' kippte die Lage. '+esc(TURN_R[REG()]?.[a.k+'>'+next.k]||TURN[a.k+'>'+next.k]||('Auf '+NP[a.k][1]+' folgte'+(NP[next.k][2]?'n ':' ')+NP[next.k][0]+'.'))+'</p>':'')+'</section>'});
+   (next?'<p class="turn"><b>'+esc(cap(wd(next.ds[0])))+':</b> '+esc(TURN_R[REG()]?.[a.k+'>'+next.k]||TURN[a.k+'>'+next.k]||('Auf '+NP[a.k][1]+' folgte'+(NP[next.k][2]?'n ':' ')+NP[next.k][0]+'.'))+'</p>':'')+'</section>'});
  const e1=c.length?c.reduce((s,d)=>s+Math.abs(F[d].t1-O[d].tmax),0)/c.length:null,e3=c.length?c.reduce((s,d)=>s+Math.abs(F[d].t3-O[d].tmax),0)/c.length:null;
  const ck=acts.map(a=>a.k), typical=ck.slice(1).filter((k,i)=>TYPICAL.includes(ck[i]+'>'+k)).length;
  let nx=[];try{nx=[0,1,2].map(i=>scoreTopics(signals(dayKey(addDays(new Date(),i))),true)[0].k)}catch(x){}
- h+='<section class="ch act" style="--c1:#1d2b4a;--c2:#6a4fa0"><div class="kick">Epilog</div><h2>Was die Woche gezeigt hat</h2><p>'+
+ h+='<section class="ch act" style="--c1:#1d2b4a;--c2:#6a4fa0"><div class="kick">Zusammenfassung</div><h2>Was die Woche gezeigt hat</h2><p>'+
   esc((typical?'Du hast '+(typical===1?'einen typischen Übergang':typical+' typische Übergänge')+' erlebt, wie sie in den Alpen immer wieder vorkommen. Wer die Kette einmal kennt, erkennt sie beim nächsten Mal früher. ':'')+
-  (miss&&Math.abs(mv)>=3?'Die wichtigste Lektion lieferte der '+wd(miss)+': Drei Tage vorher lag das Modell '+r0(Math.abs(mv))+' Grad daneben. ':'')+
+  (miss&&Math.abs(mv)>=3?'Am '+wd(miss)+' lag die Prognose von drei Tagen vorher am weitesten daneben, um '+r0(Math.abs(mv))+' Grad daneben. ':'')+
   (e3!=null?'Über die ganze Woche lag die Prognose drei Tage vorher im Schnitt '+f1(e3)+' Grad daneben, am Vorabend nur '+f1(e1)+' Grad. '+(e3>e1+0.5?'Der Blick am Vorabend lohnt sich also.':''):''))+'</p>'+
   (nx.length?'<p class="turn">'+esc(nx[0]===acts.at(-1)?.k?'Und es geht weiter mit „'+ACT[nx[0]]+'“.':'Als Nächstes kommt „'+ACT[nx[0]]+'“.')+'</p>':'')+
   '<details class="panel"><summary>Die Woche in Zahlen</summary>'+weekChart(W.days,O,F)+'<p class="small">Messungen: DWD-Station '+esc(W.station||'')+' und Zugspitze über Bright Sky. Alte Prognosen und Höhenwerte: Open-Meteo.</p></details>'+
@@ -1435,7 +1436,7 @@ function ghWindow(sp,day){
 function ghBetter(a,b){const sc=w=>w.hs.reduce((s,h)=>s+h.r.s,0)-(Math.max(...w.hs.map(h=>h.w))-Math.min(...w.hs.map(h=>h.w)))/10;return !b||sc(a)>sc(b)?a:b}
 const GH_LEVELS=[
  {t:'Stufe 1: Sicher aufbauen und aufziehen',wind:[5,15],ex:[
-  {k:'g1',t:'Auslegen und Leinencheck',how:'Schirm bogenförmig auslegen, Tragegurte sortieren, Leinen von unten nach oben frei, Bremsen frei. Laut die Checkpunkte sagen.',type:'reps',goal:5,good:5,tip:'Immer dieselbe Reihenfolge. Routine ist am Startplatz deine Sicherheit.'},
+  {k:'g1',t:'Auslegen und Leinencheck',how:'Schirm bogenförmig auslegen, Tragegurte sortieren, Leinen von unten nach oben frei, Bremsen frei. Laut die Checkpunkte sagen.',type:'reps',goal:5,good:5,tip:'Immer dieselbe Reihenfolge. Eine feste Reihenfolge macht den Check am Startplatz zuverlässig.'},
   {k:'g2',t:'Vorwärts aufziehen',how:'Mit gestreckten Armen an den A-Gurten gleichmäßig anlaufen, Schirm bis über den Kopf, mit Bremse stoppen, 3 Sekunden halten, kontrolliert ablegen.',type:'reps',goal:10,good:7,tip:'Nicht an den A-Gurten ziehen, sondern mit dem Körper laufen. Die Arme führen nur.'},
   {k:'g3',t:'Kontrolliert ablegen',how:'Schirm aus dem Zenit mit beiden Bremsen tief oder an den C/D-Gurten ablegen, dabei zum Schirm hingehen.',type:'reps',goal:10,good:8,tip:'Beim Ablegen immer auf den Schirm zugehen. So nimmt er dich nicht mit.'}]},
  {t:'Stufe 2: Rückwärts und Kontrolle',wind:[12,22],ex:[
@@ -1693,8 +1694,8 @@ let curFlight=null, curAn=null;
 const hm=s=>s>=3600?Math.floor(s/3600)+' h '+pad(Math.floor(s%3600/60))+' min':Math.max(1,Math.round(s/60))+' min';
 function vTraining(){
  const F=S.flights||[], TS=trainState(), hrs=F.reduce((s,f)=>s+f.st.dur,0)/3600;
- let h='<div class="story"><section class="ch" style="--c1:#3b1f5e;--c2:#d9572b;min-height:auto;padding-bottom:34px"><div class="kick">Training</div><h1>'+(F.length?'Flug für Flug besser':'Deine Flüge erzählen mehr, als du denkst')+'</h1>'+
-  '<p>'+(F.length?'Jeder Flug zeigt, wo du gerade stehst.':'Lade einen IGC-Flug hoch. Die App findet deine Bärte, Gleitphasen und Kreise und macht daraus deine Geschichte.')+'</p>'+
+ let h='<div class="story"><section class="ch" style="--c1:#3b1f5e;--c2:#d9572b;min-height:auto;padding-bottom:34px"><div class="kick">Training</div><h1>'+(F.length?'Deine Flüge':'Aus deinen Flügen lernen')+'</h1>'+
+  '<p>'+(F.length?'Jeder Flug zeigt, wo du gerade stehst.':'Lade einen IGC-Flug hoch. Die App erkennt Thermik- und Gleitphasen und bereitet deinen Flug zur Auswertung auf.')+'</p>'+
   (F.length?'<div class="chips"><span class="chip">'+F.length+(F.length===1?' Flug':' Flüge')+'</span><span class="chip">'+hrs.toFixed(1).replace('.',',')+' h in der Luft</span><span class="chip">bestes Steigen '+Math.max(...F.map(f=>f.st.bestClimb)).toFixed(1).replace('.',',')+' m/s</span></div>':'')+
   '<p style="margin-top:14px"><label class="cta">＋ IGC-Flug hinzufügen<input type="file" id="igc" multiple hidden></label></p><p class="small" style="opacity:.85">Die Datei bekommst du aus deinem Vario, aus XCTrack oder von XContest. Sie bleibt in diesem Browser.</p></section>';
  for(const t of TS){const [c1,c2]=t.pa.c;
@@ -1704,7 +1705,7 @@ function vTraining(){
    h+='<h2>Stufe '+(t.cur+1)+': '+esc(t.lv.t)+'</h2><p>'+esc(t.lv.goal)+'</p><div class="panel"><div class="kick" style="opacity:.9">Im nächsten Flug</div><p style="margin:.3em 0 0">'+esc(t.lv.fly)+'</p></div>'+
     (t.best?'<div class="meter"><i style="width:'+p+'%"></i></div><p class="small">Bester Flug bisher: '+esc(t.lv.txt(t.best.f.st))+'</p>':'<p class="small">Noch kein Flug dazu. Dein erster IGC-Flug zeigt, wo du stehst.</p>');
   } else {const F=S.flights||[], th=t.pa.k==='thermik', rec=th?Math.max(...F.map(f=>f.st.bestClimb)):Math.max(...F.map(f=>f.st.maxD));
-  h+='<h2>Alle vier Stufen erledigt</h2><p>Ab jetzt vergleichst du dich mit deinen eigenen Flügen.</p><div class="panel"><div class="kick" style="opacity:.9">Dein Rekord</div><p style="margin:.3em 0 0;font-size:22px;font-weight:800">'+(th?rec.toFixed(1).replace('.',',')+' m/s Steigen':rec.toFixed(1).replace('.',',')+' km vom Start')+'</p><p class="small" style="margin:.3em 0 0">Nächstes Ziel: '+(th?(rec+0.3).toFixed(1).replace('.',',')+' m/s im besten Bart. Such dir dafür den stärksten Bart des Tages, nicht den erstbesten.':Math.ceil(rec/5+1)*5+' km. Plane die Strecke am Boden mit Landemöglichkeiten.')+'</p></div>'}
+  h+='<h2>Alle vier Stufen erledigt</h2><p>Von hier an zählt der Vergleich mit deinen eigenen Flügen.</p><div class="panel"><div class="kick" style="opacity:.9">Dein Rekord</div><p style="margin:.3em 0 0;font-size:22px;font-weight:800">'+(th?rec.toFixed(1).replace('.',',')+' m/s Steigen':rec.toFixed(1).replace('.',',')+' km vom Start')+'</p><p class="small" style="margin:.3em 0 0">Nächstes Ziel: '+(th?(rec+0.3).toFixed(1).replace('.',',')+' m/s im besten Bart. Such dir dafür den stärksten Bart des Tages, nicht den erstbesten.':Math.ceil(rec/5+1)*5+' km. Plane die Strecke am Boden mit Landemöglichkeiten.')+'</p></div>'}
   h+='</section>'}
  h+='</div>';
  h+='<button class="fcard" data-v="baerte" style="grid-template-columns:48px 1fr;background:linear-gradient(135deg,#3b1f5e,#d98a2b);color:#fff;border:0;margin-top:16px"><b style="font-size:30px;text-align:center">⭐</b><div><b>Deine Hausbärte</b><br><span class="small">Wo es bei dir immer wieder trägt, nach Wetterlage</span></div></button>';
@@ -1845,10 +1846,10 @@ function vBaerte(){
 
 /* ---------- Prognose-Sicherheit: mehrere Modelle im Vergleich ---------- */
 const MODS=[['icon_d2','ICON-D2','#ffd34d'],['meteoswiss_icon_ch1','ICON-CH1','#ff7a59'],['icon_eu','ICON-EU','#8fd3ff'],['ecmwf_ifs025','ECMWF','#b9f28c'],['gfs_seamless','GFS','#e3b6ff']];
-const MVARS={wind:{t:'Wind am Boden',d:'über den Bodenwind',u:'km/h',k:'wind_speed_10m',h:[11,16],f:'avg',sc:8,obs:'wind_speed'},
- w7:{t:'Höhenwind in 3.000 m',d:'über den Höhenwind',u:'km/h',k:'wind_speed_700hPa',h:[11,16],f:'avg',sc:12},
- cloud:{t:'Bewölkung',d:'über die Bewölkung',u:'%',k:'cloud_cover',h:[11,16],f:'avg',sc:30,obs:'cloud_cover'},
- rain:{t:'Regen 9 bis 18 Uhr',d:'über den Regen',u:'mm',k:'precipitation',h:[9,18],f:'sum',sc:2,obs:'precipitation'}};
+const MVARS={wind:{t:'Wind am Boden',d:'Beim Bodenwind',u:'km/h',k:'wind_speed_10m',h:[11,16],f:'avg',sc:8,obs:'wind_speed'},
+ w7:{t:'Höhenwind in 3.000 m',d:'Beim Höhenwind',u:'km/h',k:'wind_speed_700hPa',h:[11,16],f:'avg',sc:12},
+ cloud:{t:'Bewölkung',d:'Bei der Bewölkung',u:'%',k:'cloud_cover',h:[11,16],f:'avg',sc:30,obs:'cloud_cover'},
+ rain:{t:'Regen 9 bis 18 Uhr',d:'Beim Regen',u:'mm',k:'precipitation',h:[9,18],f:'sum',sc:2,obs:'precipitation'}};
 function mAgg(vals,v){const x=vals.filter(z=>z!=null&&isFinite(z)); if(x.length<2) return null; return v.f==='sum'?x.reduce((s,z)=>s+z,0)*( (v.h[1]-v.h[0]+1)/x.length):x.reduce((s,z)=>s+z,0)/x.length}
 async function fetchModels(){
  const vs=[...new Set(Object.values(MVARS).map(v=>v.k))];
@@ -1868,14 +1869,14 @@ function spreadOf(vk,vals){const x=Object.values(vals); if(x.length<2) return nu
 const fmtV=(vk,x)=>vk==='rain'?(x<.05?'0':f1(x))+' mm':r0(x)+' '+MVARS[vk].u;
 const MREL={foehn:['wind','w7','cloud'],front:['rain','cloud'],gewitter:['rain','cloud'],quellwolken:['cloud','rain'],inversion:['cloud'],nebel:['cloud'],regen:['rain'],talwind:['wind'],wind:['wind','w7']};
 const MVWHY={wind:'Bodenwind ist schwer zu rechnen. Hänge, Täler und Kanten lenken ihn, und die groben Modelle sehen davon wenig.',w7:'Wie stark es oben bläst, hängt daran, wo genau die Modelle Hochs und Tiefs hinlegen. Ein paar hundert Kilometer Unterschied reichen schon.',cloud:'Ob sich Wolken bilden, hängt an wenigen Prozent Feuchte. Darin liegen die Modelle oft auseinander.',rain:'Ob und wie viel es regnet, entscheidet sich oft an Kleinigkeiten, etwa am Zeitpunkt, wann eine Front kommt.'};
-const MWHY={foehn:'Bei Föhn streiten die Modelle oft darüber, wann er durchbricht und wann er zusammenfällt. Ein, zwei Stunden machen dann den Unterschied.',
+const MWHY={foehn:'Bei Föhn liegen die Modelle oft beim Zeitpunkt auseinander, wann er durchbricht und wann er zusammenfällt. Ein, zwei Stunden machen dann den Unterschied.',
  front:'Bei Fronten geht es meist ums Timing. Die Modelle sehen dieselbe Front, lassen sie aber zu unterschiedlichen Zeiten ankommen.',
- gewitter:'Gewitter sind klein. Die groben Modelle sehen nur, dass es knallen kann, die feinen raten, wo genau. Keines weiß es sicher.',
+ gewitter:'Gewitter sind klein. Grobe Modelle zeigen nur, dass Gewitter möglich sind, feine versuchen den Ort zu treffen. Sicher ist das bei keinem.',
  quellwolken:'Wie stark die Quellwolken wachsen, hängt an wenigen Zehntelgrad Feuchte und Temperatur. Da liegen die Modelle gern auseinander.',
- inversion:'Bei Inversion liegen die Modelle oft auseinander, wie lange sich Nebel und Hochnebel im Tal halten. Die feinen Modelle kennen die Täler besser.',
+ inversion:'Bei Inversion liegen die Modelle oft auseinander, wie lange sich Nebel und Hochnebel im Tal halten. Die feinen Modelle lösen die Täler besser auf.',
  nebel:'Nebel ist für Modelle schwer. Ob er sich um 11 oder um 14 Uhr auflöst, entscheidet sich an wenigen Grad.',
  regen:'Bei Regen geht es um Menge und Ende. Wann hört es auf? Hier hilft der Blick auf das Regenradar mehr als jedes Modell.',
- talwind:'Die groben Modelle kennen dein Tal nicht. ICON-D2 und vor allem ICON-CH1 rechnen es mit, deshalb liegen sie hier oft auseinander.',
+ talwind:'Grobe Modelle lösen dein Tal nicht auf. ICON-D2 und vor allem ICON-CH1 rechnen es mit, deshalb liegen die Werte hier oft auseinander.',
  wind:'Höhenwind ist großräumig, den rechnen alle Modelle ähnlich. Streit gibt es eher darum, wie viel davon unten ankommt.'};
 function modelChapter(day,k){
  const T=D.mods?.[day]; if(!T) return D.modsErr?'':'<section class="ch" style="--c1:#2b2f55;--c2:#5f5aa2"><div class="kick">Kapitel 5 · Prognose</div><h2>Wie sicher ist die Prognose heute?</h2><p class="small">Die anderen Modelle laden noch …</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
@@ -1888,17 +1889,17 @@ function modelChapter(day,k){
   const placed=[]; for(const [m,lab,c] of MODS){const x=r.vals[m]; if(x==null) continue; const px=X(x); let row=0; while(placed.some(p=>p.r===row&&Math.abs(p.x-px)<34)) row++; placed.push({x:px,r:row});
    s+='<circle cx="'+px.toFixed(1)+'" cy="31" r="5.5" fill="'+c+'" stroke="#1b1d3a" stroke-width="1.5"/><text x="'+px.toFixed(1)+'" y="'+[20,49,9,60][row%4]+'" fill="'+c+'" font-size="10" font-weight="700" text-anchor="middle">'+lab.replace('ICON-','')+'</text>'}
   return s+'</svg>'};
- const H2=['Die Modelle sind sich einig','Die Modelle sind sich weitgehend einig','Die Modelle streiten '+MVARS[worst.vk].d][lv];
- const P1=['Alle '+nM+' Modelle rechnen heute fast dasselbe. Die Lage ist klar, die Prognose heute vergleichsweise belastbar.','Im Großen rechnen die '+nM+' Modelle dasselbe, im Detail nicht ganz. Für die Planung taugt sie, mit etwas Reserve.','Die Werte reichen von '+fmtV(worst.vk,worst.sp.lo)+' bis '+fmtV(worst.vk,worst.sp.hi)+'. Heute heißt es beobachten, welches Modell sich durchsetzt.'][lv];
+ const H2=['Die Prognosen liegen nah beieinander','Die Prognosen liegen weitgehend beieinander',MVARS[worst.vk].d+' gehen die Prognosen auseinander'][lv];
+ const P1=['Alle '+nM+' Modelle rechnen heute fast dasselbe. Die Lage ist klar, die Prognose heute vergleichsweise belastbar.','Im Großen rechnen die '+nM+' Modelle dasselbe, im Detail nicht ganz. Für die Planung taugt sie, mit etwas Reserve.','Die Werte reichen von '+fmtV(worst.vk,worst.sp.lo)+' bis '+fmtV(worst.vk,worst.sp.hi)+'. Welche Prognose der tatsächlichen Entwicklung am nächsten kommt, zeigt erst der Tag.'][lv];
  const tipV=rows.filter(r=>MVARS[r.vk].obs).sort((a,b)=>b.sp.s-a.sp.s)[0], tp=S.mtip?.[day];
  let h='<section class="ch" style="--c1:#2b2f55;--c2:'+['#3f8f6a','#8a6a2a','#9a3f4f'][lv]+'"><div class="kick">Kapitel 5 · Prognose</div><h2>'+esc(H2)+'</h2><p>'+esc(P1)+'</p>';
- h+='<div class="panel reveal-in">'+rows.map(r=>'<div style="margin:2px 0 6px"><div class="small" style="display:flex;justify-content:space-between"><b>'+esc(MVARS[r.vk].t)+'</b><span>'+['einig','fast einig','uneinig'][r.sp.lv]+'</span></div>'+bar(r)+'</div>').join('')+
+ h+='<div class="panel reveal-in">'+rows.map(r=>'<div style="margin:2px 0 6px"><div class="small" style="display:flex;justify-content:space-between"><b>'+esc(MVARS[r.vk].t)+'</b><span>'+['eng beieinander','etwas gestreut','weit gestreut'][r.sp.lv]+'</span></div>'+bar(r)+'</div>').join('')+
   '<p class="small" style="margin:4px 0 0;opacity:.85">Jeder Punkt ist ein Modell, gerechnet für '+esc(S.home.name)+'. D2 und CH1 rechnen mit 2 und 1 km sehr fein, EU, ECMWF und GFS deutlich gröber. Je breiter der Balken, desto unsicherer.</p></div>';
  {const w=lv?(MWHY[k]&&MREL[k]?.includes(worst.vk)?MWHY[k]:MVWHY[worst.vk]):null;if(w)h+='<p class="small">'+esc(w)+'</p>'}
  {const rs=resolvedTips(); if(rs.last) h+='<div class="panel light"><div class="kick" style="color:var(--alp)">Gestern aufgelöst</div><p style="margin:.3em 0 0">'+esc(rs.last)+'</p>'+(rs.rank?'<p class="small" style="margin:.4em 0 0">'+esc(rs.rank)+'</p>':'')+'</div>'}
  if(tipV){const v=MVARS[tipV.vk];
-  h+='<div class="panel"><div class="kick" style="opacity:.9">Dein Tipp: '+esc(v.t)+'</div>'+(tp?'<p style="margin:.3em 0 0">Du setzt auf <b>'+esc(MODS.find(m=>m[0]===tp.tip)?.[1]||tp.tip)+'</b> ('+fmtV(tp.vk,tp.vals[tp.tip])+'). Morgen früh vergleicht die App ihn mit dem, was die nächste DWD-Station heute misst.</p><p class="small" style="margin:.3em 0 0">Schau bis dahin selbst hin. Woran merkst du im Lauf des Tages, wer recht bekommt?</p>'
-   :'<p style="margin:.3em 0 6px">Welchem Modell traust du heute? Morgen früh vergleicht die App deinen Tipp mit dem, was heute gemessen wurde.</p><div class="opts" style="margin:0">'+MODS.filter(m=>tipV.vals[m[0]]!=null).map(m=>'<button class="opt" data-mtip="'+m[0]+'" data-mv="'+tipV.vk+'" style="min-height:36px;padding:4px 12px">'+m[1].replace('ICON-','')+' · '+fmtV(tipV.vk,tipV.vals[m[0]])+'</button>').join('')+'</div>')+'</div>'}
+  h+='<div class="panel"><div class="kick" style="opacity:.9">Dein Tipp: '+esc(v.t)+'</div>'+(tp?'<p style="margin:.3em 0 0">Du setzt auf <b>'+esc(MODS.find(m=>m[0]===tp.tip)?.[1]||tp.tip)+'</b> ('+fmtV(tp.vk,tp.vals[tp.tip])+'). Morgen früh vergleicht die App ihn mit dem, was die nächste DWD-Station heute misst.</p><p class="small" style="margin:.3em 0 0">Schau bis dahin selbst hin. Woran merkst du im Lauf des Tages, welche Prognose näher liegt?</p>'
+   :'<p style="margin:.3em 0 6px">Welcher Wert kommt der Messung am nächsten? Morgen früh vergleicht die App deinen Tipp mit dem, was heute gemessen wurde.</p><div class="opts" style="margin:0">'+MODS.filter(m=>tipV.vals[m[0]]!=null).map(m=>'<button class="opt" data-mtip="'+m[0]+'" data-mv="'+tipV.vk+'" style="min-height:36px;padding:4px 12px">'+m[1].replace('ICON-','')+' · '+fmtV(tipV.vk,tipV.vals[m[0]])+'</button>').join('')+'</div>')+'</div>'}
  return h+'<div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
 }
 function resolvedTips(){
@@ -1921,7 +1922,7 @@ async function resolveTips(){
 }
 
 /* ---------- Luftmassen: Rückwärtsbahn in 1.500 m, Eigenschaften, DWD-Gegenprobe ---------- */
-const APPVER='2026-12-20';
+const APPVER='2026-12-21';
 const T850CLIM=[-4,-4,-2,1,5,9,11,11,8,4,0,-3];
 async function fetchTraj(){
  const vs=['wind_speed_850hPa','wind_direction_850hPa','temperature_850hPa','relative_humidity_850hPa'];
@@ -1947,7 +1948,7 @@ function trajFrom(G,time){
 const regOf=p=>REGIONS.reduce((x,r)=>{const d=distKm(p,{lat:r[1],lon:r[2]});return !x||d<x.d?{n:r[0],d}:x},null);
 const MEDS=new Set(['dem Mittelmeer','der Adria','Norditalien']);
 const AMNAME={mittelmeer:'Mittelmeerluft',suedwest:'warme Luft aus Südwesten',suedost:'warme Festlandsluft aus Südosten',atlantik:'Atlantikluft',polmar:'Meeresluft aus dem Norden',polkont:'kalte Festlandsluft aus dem Norden',ost:'Festlandsluft aus dem Osten',lokal:'alte Luft, die schon länger über uns liegt'};
-const AMHEAD={mittelmeer:'Mittelmeerluft über dir',suedwest:'Warme Luft aus Südwesten',suedost:'Warme Luft aus Südosten',atlantik:'Atlantikluft über dir',polmar:'Meeresluft aus dem Norden',polkont:'Kalte Luft aus dem Norden',ost:'Festlandsluft aus dem Osten',lokal:'Die Luft bleibt liegen'};
+const AMHEAD={mittelmeer:'Feuchte Luft vom Mittelmeer',suedwest:'Warme Luft aus Südwesten',suedost:'Warme, trockene Luft aus Südosten',atlantik:'Feuchte Luft vom Atlantik',polmar:'Kühle Meeresluft aus dem Norden',polkont:'Kalte, trockene Luft aus dem Norden',ost:'Trockene Festlandsluft aus dem Osten',lokal:'Die Luft bleibt liegen'};
 const AMEXP={mittelmeer:[1,1],suedwest:[1,-1],suedost:[1,-1],atlantik:[0,1],polmar:[-1,1],polkont:[-1,-1],ost:[0,-1],lokal:[0,0]};
 const AMMEAN={
  mittelmeer:['Mild und feucht. Oft Hochnebel im Tal oder Stau mit Wolken am Alpenrand, Thermik kaum.','Feuchtwarm und oft labil: tiefe Basis, viel Dunst, am Nachmittag sind Gewitter möglich.'],
@@ -1986,7 +1987,7 @@ function airStory(){
  const loopy=len>0&&far/len<.45&&cls!=='lokal';
  const mn=new Date().toLocaleDateString('de-DE',{month:'long'});
  let p1=cls==='lokal'?'In den letzten zwei Tagen ist die Luft in 1.500 m kaum vorangekommen, keine '+r50(Math.max(far,50))+' km.'
-  :'Nach der gerechneten Rückwärtsbahn war die Luft vor zwei Tagen in 1.500 m Höhe '+(T.out?'noch weiter draußen, jenseits von ':'noch über ')+r48.n+(r24.n!==r48.n&&distKm(mid,home)>250?', gestern über '+r24.n:'')+'.'+(loopy?' Sie ist dabei einen großen Bogen gefahren.':'');
+  :'Die berechnete Zugbahn deutet darauf hin, dass die Luft in 1.500 m Höhe vor zwei Tagen '+(T.out?'noch weiter draußen jenseits von ':'noch über ')+r48.n+' lag'+(r24.n!==r48.n&&distKm(mid,home)>250?' und gestern über '+r24.n:'')+'.'+(loopy?' Sie hat dabei einen großen Bogen beschrieben.':'');
  const wt=anom==null?'':(Math.abs(anom)<1.5?'etwa so warm wie im '+mn+' üblich':r0(Math.abs(anom))+' Grad '+(anom>0?'wärmer':'kälter')+' als im '+mn+' üblich');
  const mt=T.rh==null?'':(m>0?'feucht':m<0?'trocken':'mäßig feucht')+' ('+r0(T.rh)+' % relative Feuchte)';
  const p2=T.T!=null?'Das Modell rechnet über dir heute mit '+r0(T.T)+' °C in 1.500 m, '+wt+(mt?', die Luft ist '+mt:'')+'.':'';
@@ -2013,7 +2014,7 @@ function vStart(){
  const s=obState;
  let h='<div style="text-align:center;margin-top:calc(16px + env(safe-area-inset-top))"><img src="img/logo.jpg" alt="Himmelspur. Den Himmel lesen. Das Fliegen erleben." style="width:min(70vw,280px);border-radius:16px"></div>';
  if(s.step===0){
-  h+='<div class="card"><h2 style="margin-top:0">Wo bist du zu Hause?</h2><p class="small">Von hier aus erzählt die App jeden Tag das Wetter und sucht Startplätze im Umkreis.</p><label for="obq">Ort suchen</label><input id="obq" value="'+esc(s.q)+'" placeholder="z. B. Rosenheim" autocomplete="off"><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="obsearch">Suchen</button><button class="btn ghost" data-act="obgps">Mein Standort</button></p>'+(s.busy?'<p class="mute">Suche …</p>':'')+(s.err?'<p class="small">'+esc(s.err)+'</p>':'')+
+  h+='<div class="card"><h2 style="margin-top:0">Wo bist du zu Hause?</h2><p class="small">Für diesen Ort bekommst du jeden Tag die Wetterlage mit einer Beobachtungsaufgabe, dazu die Startplätze im Umkreis.</p><label for="obq">Ort suchen</label><input id="obq" value="'+esc(s.q)+'" placeholder="z. B. Rosenheim" autocomplete="off"><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="obsearch">Suchen</button><button class="btn ghost" data-act="obgps">Mein Standort</button></p>'+(s.busy?'<p class="mute">Suche …</p>':'')+(s.err?'<p class="small">'+esc(s.err)+'</p>':'')+
    (s.hits?s.hits.map((r,i)=>'<button class="fcard" data-obpick="'+i+'" style="grid-template-columns:1fr"><div><b>'+esc(r.name)+'</b><br><span class="mute">'+esc(r.info)+'</span></div></button>').join('')||'<p class="small">Nichts gefunden. Versuch einen größeren Ort in der Nähe.</p>':'')+'</div>';
  } else if(s.step===1){
   const V=VALLEYS.map(v=>({n:v[0],lat:v[1],lon:v[2],up:v[3],km:distKm(S.home,{lat:v[1],lon:v[2]})})).sort((a,b)=>a.km-b.km).slice(0,4);
@@ -2039,7 +2040,7 @@ function obsVerdict(R,T,e){
  if(R.found.includes(UNCLEAR)) return b('👀 Kein Problem. Hier steht, was das Modell rechnet. Schau später noch einmal hin, vielleicht wird es dann klarer.');
  const own=R.found.filter(x=>x!==OTHER);
  if(!own.length) return b('📝 Du siehst etwas anderes als die Vorschläge. Das ist eine echte Beobachtung, kein Fehler. Beschreib im letzten Kapitel in einem Satz, was du siehst.');
- if(e==null) return b('📝 Hier misst nur dein Blick, das Modell kennt die Antwort nicht. Schreib im letzten Kapitel einen Satz dazu, dann kannst du morgen vergleichen.');
+ if(e==null) return b('📝 Für diese Frage gibt es keinen Modellwert, hier zählt nur deine Beobachtung. Schreib im letzten Kapitel einen Satz dazu, dann kannst du morgen vergleichen.');
  if(R.found.includes(T.seen[e])) return b(R.sure==='vermutet'?'🎯 Passt zu dem, was das Modell rechnet. Du warst dir nicht ganz sicher, schau später noch einmal hin.':'🎯 Passt zu dem, was das Modell rechnet. Ob es den ganzen Tag so bleibt, zeigt der Himmel am Nachmittag.');
  return b('🤔 Spannend: Das Modell rechnete eher mit „'+esc(T.seen[e])+'“. Wer liegt richtig? Schau später noch einmal hin, Abweichungen vom Modell sind oft die aufschlussreichsten Beobachtungen.');
 }
@@ -2062,7 +2063,7 @@ function swapEp(E){const fl=g=>({...g,fd:-g.fd});return {...E,h:swapNS(E.h),s:(g
 /* ---------- Weitere Folgetage ---------- */
 const EP_MORE={
  inversion:[
-  {h:"Tag X: Oben Sonne, unten grau",s:(g,y)=>"Das Modell hält die warme Schicht"+(g.inv?" bei etwa "+fmtM(g.inv.z):"")+" fest. Darüber scheint die Sonne, darunter bleibt es kühl.",
+  {h:"Tag X: Oben Sonne, unten grau",s:(g,y)=>"Laut Modell bleibt die warme Schicht"+(g.inv?" bei etwa "+fmtM(g.inv.z):"")+" liegen. Darüber scheint die Sonne, darunter bleibt es kühl.",
    deep:"In einer Inversion ist es auf den Bergen oft wärmer als im Tal. Das ist kein Messfehler: Die Luft im Hoch sinkt ab und erwärmt sich dabei, während unten die langen Nächte die Luft weiter auskühlen. An klaren Tagen sitzen oben Leute im T-Shirt in der Sonne, während unten der Raureif nicht taut.",
    look:"Vergleiche die Temperatur im Tal mit einer Bergstation oder Webcam in der Höhe, etwa Wendelstein, Zugspitze oder Hochfelln. Wo ist es heute wärmer?",seen:["Oben wärmer als unten","Etwa gleich","Unten wärmer, wie sonst auch"],exp:g=>g.inv?0:2,
    flach:{look:"Vergleiche die Temperatur bei dir mit einer Station auf einem Hügel oder Berg in deiner Gegend, zum Beispiel über eine Webcam oder den Wetterdienst. Wo ist es heute wärmer?"}},
@@ -2106,12 +2107,12 @@ const EP_MORE={
   {h:"Tag X: Wohin das Wasser geht",s:(g,y)=>"Der dritte nasse Tag in Folge. Das Modell rechnet mit "+g.pr.toFixed(1).replace(".",",")+" mm.",
    deep:"Nach mehreren Regentagen ist der Boden gesättigt. Für die Thermik der nächsten Tage heißt das: Die Sonne muss erst Wasser verdunsten, bevor sie die Luft heizen kann. Die Basis liegt dann tief, und die ersten Bärte kommen spät. Felsen und Asphalt trocknen schneller als Wiesen und Wald, dort beginnt die Thermik zuerst.",
    look:"Schau auf Bäche, Wege und Wiesen: Steht das Wasser? Wo trocknet es in Regenpausen zuerst ab?",seen:["Wasser steht auf Wiesen","Wege trocknen zuerst","Alles bleibt nass"],exp:null},
-  {h:"Tag X: Wie weit herunter ist es weiß?",s:(g,y)=>"Noch immer nass."+(g.zero?" Die Nullgradgrenze legt das Modell auf etwa "+fmtM(g.zero)+".":""),
+  {h:"Tag X: Wie weit herunter ist es weiß?",s:(g,y)=>"Noch immer nass."+(g.zero?" Die Nullgradgrenze liegt laut Modell bei etwa "+fmtM(g.zero)+".":""),
    deep:"Bei langem Niederschlag wandert die Schneefallgrenze oft nach unten. Der fallende Niederschlag kühlt die Luft ab, weil Schmelzen und Verdunsten Wärme kosten. Nach ein paar nassen Tagen sind die Berge oft weiß, obwohl es im Tal nur geregnet hat.",
    look:"Wenn die Wolken aufreißen: Wie weit herunter sind die Berge weiß? Vergleiche mit der Nullgradgrenze aus dem Modell.",seen:["Weiß bis weit herab","Nur die Gipfel","Kein Neuschnee zu sehen"],exp:null,
    flach:{look:"Achte auf die Art des Niederschlags: Sind Schneeflocken oder Graupel dabei, auch wenn es meist regnet?",seen:["Schneeflocken dabei","Graupel","Nur Regen"]}}],
  quellwolken:[
-  {h:"Tag X: Wolkenstraßen",s:(g,y)=>"Wieder Quellwolken, das Modell legt die Basis auf etwa "+(g.th?fmtM(g.th.base):"–")+". Heute lohnt ein Blick auf ihre Anordnung.",
+  {h:"Tag X: Wolkenstraßen",s:(g,y)=>"Wieder Quellwolken, die Basis liegt laut Modell bei etwa "+(g.th?fmtM(g.th.base):"–")+". Heute lohnt ein Blick auf ihre Anordnung.",
    deep:"Quellwolken stehen nicht zufällig. Bei gleichmäßigem Wind ordnen sie sich oft in Reihen parallel zum Wind, den Wolkenstraßen. Unter einer Straße kann man lange geradeaus fliegen, zwischen zwei Straßen sinkt die Luft. Über Bergen hängen die Wolken dagegen oft an denselben Gipfeln und Graten fest.",
    look:"Stehen die Quellwolken heute ungeordnet, in Reihen oder immer über denselben Gipfeln?",seen:["In Reihen (Wolkenstraßen)","Immer über denselben Stellen","Ungeordnet"],exp:null,
    flach:{look:"Stehen die Quellwolken heute ungeordnet oder in langen Reihen parallel zum Wind?",seen:["In Reihen (Wolkenstraßen)","Gruppen über bestimmten Flächen","Ungeordnet"]}},
