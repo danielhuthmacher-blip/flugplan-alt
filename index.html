@@ -460,7 +460,7 @@ function scoreTopics(g,pure){
   nebel:g.fog?72:0,
   inversion:g.lowAvg>=70?66:(g.inv&&th&&th.depth<600)?56:0,
   quellwolken:(th&&th.cu&&th.depth>=400&&g.pr<0.5)?62:0,
-  talwind:(g.sunny&&g.w15.ws<15&&g.vt&&REG()!=='flach'&&!S.valleyNone)?58:0,
+  talwind:(g.sunny&&g.w15.ws<15&&g.vt&&REG()!=='flach'&&!S.valleyNone&&twRelevance(g).rel)?58:0,
   blau:(th&&!th.cu&&th.depth>=600&&g.pr<0.2)?52:0,
   wind:(g.w7&&(g.w7.ws>=30||(g.shear>=60&&g.w7.ws>=15)))?54:0,
   ruhig:30};
@@ -484,6 +484,17 @@ function resolveText(k,g){
   case 'wind':return 'Das Modell rechnet am Boden mit Wind aus '+DIRTXT(g.noon.d10)+', in 3.000 m aus '+DIRTXT(g.w7.wd)+' mit '+r0(g.w7.ws)+' km/h. Dazwischen dreht er und wird stärker. Diese Schicht spürst du im Flug als Turbulenz.';
   default:return 'Wenig Feuchte und stabile Luft, da wächst keine Wolke. '+(th?'Gerechnet reicht die Thermik nur bis etwa '+fmtM(th.top)+'.':'Ohne Sonne am Boden bleibt die Luft ruhig.');
  }
+}
+function twRelevance(g){ // Talwind nur zeigen, wenn die Modelle ihn als prägend rechnen
+ const vt=g.vt, w=g.w15?.ws||0, look='Schau, ob Fahnen oder Rauch im Tal trotzdem zeitweise taleinwärts zeigen.';
+ if(!vt) return {rel:false,why:'Für das Tal fehlen heute Modelldaten.',look};
+ if(fdR(g)>=6) return {rel:false,why:'Laut Modell überlagert heute der Föhn das Talwindsystem. Der Wind im Tal kommt böig von oben und folgt nicht dem Tagesgang der Sonne.',look:'Achte auf Böen, Staubfahnen und darauf, wann der Föhn nachlässt.'};
+ if(w>=25) return {rel:false,why:'Laut Modell weht der großräumige Wind in 1.600 m mit rund '+r0(w)+' km/h. Er ist stärker als die Ausgleichsströmung, die die Sonne im Tal anwerfen kann.',look:'Vergleiche den Wind im Tal mit dem Zug der Wolken: Kommt er aus derselben Richtung?'};
+ if(g.pr>=2) return {rel:false,why:'Laut Modell bringen Wolken und Niederschlag zu wenig Sonne auf die Hänge. Ohne aufgeheizte Hänge baut sich kein Talwind auf.',look};
+ if((g.fog||g.inv)&&!g.sunny) return {rel:false,why:'Kalte Luft liegt im Tal, darüber eine wärmere Schicht. Darunter bleibt es meist windschwach, ein Talwind kommt kaum in Gang.',look:'Achte darauf, ob sich der Dunst im Lauf des Tages hebt.'};
+ if(!vt.turn) return {rel:false,why:'Laut Modell dreht der Wind heute nicht taleinwärts. '+(g.sunny?'Die Sonne steht zu tief oder die Hänge sind noch zu kalt.':'Den Hängen fehlt die Sonne.'),look};
+ if(vt.maxUp<8) return {rel:false,why:'Laut Modell dreht der Wind gegen '+vt.turn+' Uhr zwar taleinwärts, bleibt mit bis zu '+r0(vt.maxUp)+' km/h aber schwach.',look};
+ return {rel:true};
 }
 function talwindText(vt){
  if(!vt) return 'Für das Tal fehlen Modelldaten.';
@@ -942,7 +953,9 @@ function vHeute(){
   (done?'<div class="panel light reveal-card" id="reveal"><div class="kick" style="color:var(--alp)">🔭 Das steckt dahinter</div><p style="margin:.4em 0">'+esc(E?.res?E.res(g,y):resolveText(k,g))+'</p>'+(seasonLine(k)?'<p class="small" style="margin:0 0 8px">'+esc(seasonLine(k))+'</p>':'')+((e=>obsVerdict(R,T,e))((()=>{try{return E?(E.exp?E.exp(g,y):null):EXPECT[k]?.(g)}catch(x){return null}})()))+(R.found.includes(UNCLEAR)?'':'<div class="opts" style="margin:0 0 8px;align-items:center"><span class="small">Wie sicher bist du?</span>'+[['sicher','Sicher gesehen'],['vermutet','Vermute ich']].map(([k,t])=>'<button class="opt'+((R.sure||'sicher')===k?' on':'')+'" data-sure="'+k+'" style="min-height:34px;padding:4px 12px">'+t+'</button>').join('')+'</div>')+'<p class="small" style="margin:0 0 12px">Dein Fund: '+esc(R.found.join(', '))+'. Wenn sich der Himmel ändert, tipp einfach neu.</p><button class="cta dark" data-goto="4">Weiter: was macht dein Tal? ↓</button></div>':'<div class="next">Tipp an, was du siehst. Dann erfährst du, was dahintersteckt.</div>')+'</section>';
  // 4 Tal
  const v=steps[3], vt=g.vt;
- if(REG()==='flach'||S.valleyNone) h+=flatChapter(g); else h+='<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc(vt?.turn?'Gegen '+vt.turn+' Uhr dreht der Talwind ein':'Heute bleibt der Talwind aus')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Beobachtung vor Ort: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';
+ if(REG()==='flach'||S.valleyNone) h+=flatChapter(g); else{const tw=twRelevance(g);
+  h+=tw.rel?'<section class="ch" '+st('#13806e','#58b88d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>'+esc('Gegen '+vt.turn+' Uhr dreht der Talwind ein')+'</h2><div class="panel light reveal-in">'+v.answer+'</div><p class="small">Beobachtung vor Ort: Such dir eine Fahne, Rauch oder Baumwipfel und vergleiche mit den Pfeilen.</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>'
+  :'<section class="ch" '+st('#4f6b66','#8aa79d')+'><div class="kick">Kapitel 4 · '+esc(S.valley.name)+'</div><h2>Heute kein ausgeprägter Talwind</h2><div class="panel light reveal-in"><p style="margin:0">'+esc(tw.why)+'</p>'+(vt?'<details style="margin-top:10px"><summary class="small">Modellwind im Tal ansehen</summary>'+v.answer+'</details>':'')+'</div><p class="small">Beobachtung vor Ort: '+esc(tw.look)+'</p><div class="next">Was heißt das fürs Fliegen? ↓</div></section>';}
  // 5 Prognose-Sicherheit
  try{h+=modelChapter(day,k)}catch(x){}
  // 6 Fliegen
