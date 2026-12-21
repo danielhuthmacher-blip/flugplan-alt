@@ -83,7 +83,7 @@ html.storymode body{background:#14263a}
 .find{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:18px;padding:12px 14px;min-height:56px;font-weight:700;text-align:left;font-size:16px}
 .find.on{background:#fff;color:#14263a;border-color:#fff;animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.06)}}
-.next{margin-top:20px;opacity:.85;font-size:15px;font-weight:700;animation:bob 2.2s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:8px 0;align-self:flex-start}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}.stat span{display:block;font-size:13px;opacity:.85}.stat b{display:block;font-size:26px;line-height:1.2;margin-top:2px}.qmark{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;opacity:.75}
+.next{margin-top:20px;opacity:.85;font-size:15px;font-weight:700;animation:bob 2.2s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:8px 0;align-self:flex-start}.olrow{display:grid;grid-template-columns:14px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:inherit;font:inherit;cursor:pointer}.olrow:first-of-type{border-top:0}.olrow.on b{text-decoration:underline;text-underline-offset:3px}.oldot{width:12px;height:12px;border-radius:50%;margin-top:5px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}.stat span{display:block;font-size:13px;opacity:.85}.stat b{display:block;font-size:26px;line-height:1.2;margin-top:2px}.qmark{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;opacity:.75}
 @keyframes bob{50%{transform:translateY(5px)}}
 .prog{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;pointer-events:none;max-width:720px;margin:0 auto}
 .prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .3s}.prog i.on{background:#fff}
@@ -1034,6 +1034,30 @@ function siteResults(day){
   return {site,z0,hrs,win,win1,known:!!site.dirs?.length,ceil:th.length?Math.max(...th):null,score:good.reduce((s,r)=>s+r.fit.f,0)*10+ok.filter(r=>r.s===1).length};
  }).filter(Boolean).sort((a,b)=>b.score-a.score);
 }
+/* ---------- Drei-Tage-Ausblick: Charakter des Flugtags ---------- */
+function dayCharacter(g,res){ // reine Modell-Einschätzung, keine Flugfreigabe
+ const L=S.lim, th=g.th, w7=g.w7?.ws||0, f=fdR(g), win=res.filter(r=>r.known&&r.win)[0]||null;
+ const dep=th?th.depth:0, ceil=th?th.ceiling:0, cape=g.capeMax||0;
+ const wtxt=w7>=0.7*L.upperWind?' Der Höhenwind ist mit '+r0(w7)+' km/h in 3.000 m kräftig, im Lee ist mit Turbulenzen zu rechnen.':'';
+ if(f>=L.foehnHpa) return {c:'kein',l:'Kein Flugfenster',t:'Laut Modell Föhn mit '+f1(f)+' hPa Druckunterschied über den Alpen. Mit Turbulenzen ist auch dort zu rechnen, wo es im Tal ruhig wirkt.',win:null};
+ if(w7>=L.upperWind) return {c:'kein',l:'Kein Flugfenster',t:'Höhenwind mit '+r0(w7)+' km/h in 3.000 m, über deinem Grenzwert von '+L.upperWind+' km/h.',win:null};
+ if(g.pr>=4) return {c:'kein',l:'Kein Flugfenster',t:'Laut Modell '+f1(g.pr)+' mm Niederschlag zwischen 8 und 19 Uhr.',win:null};
+ if(!win) return {c:'kein',l:'Kein Flugfenster',t:g.lowAvg>=L.cloudLow-20?'Tiefe Wolken, die Gipfel stecken laut Modell den Großteil des Tages drin.':'Kein Startplatz, bei dem Wind und Startrichtung laut Modell zusammenpassen.',win:null};
+ if(cape>=1000||(cape>=500&&g.pr>=0.5)) return {c:'labil',l:'Stark labil',t:'Kräftige Thermik mit Neigung zur Überentwicklung'+(th?.cu?', Basis um '+fmtM(th.base):'')+'. Gewitter laut Modell ab dem Nachmittag möglich, das sinnvolle Fenster liegt eher am Vormittag.'+wtxt,win};
+ if(dep>=1200&&ceil>=2000&&w7<=25&&g.pr<0.5) return {c:'strecke',l:'Streckenflugpotenzial',t:(th.cu?'Quellwolken mit Basis um '+fmtM(th.base)+', die Thermik dürfte großflächig tragen.':'Thermik bis etwa '+fmtM(th.top)+', aber ohne Wolken. Die Bärte sind schwerer zu finden.')+(wtxt||(w7>=15?' Der Höhenwind mit '+r0(w7)+' km/h gibt die Richtung für die Strecke vor.':' Kaum Höhenwind.')),win};
+ if(dep>=600) return {c:'lokal',l:'Thermik, eher lokal',t:(th.cu?'Basis um ':'Thermik bis etwa ')+fmtM(ceil)+'. Das reicht zum Aufdrehen am Hausberg, für Strecke wird es knapp.'+wtxt,win};
+ return {c:'abgleiter',l:'Abgleiter',t:(g.inv?'Eine warme Schicht liegt über dem Tal, die Luft ist stabil geschichtet.':'Die Sonne bringt kaum nutzbare Thermik zustande.')+' Ruhige Luft für Abgleiter und Starttraining.'+wtxt,win};
+}
+function outlookCard(){
+ const COL={kein:'var(--no)',labil:'var(--mid)',strecke:'var(--go)',lokal:'var(--go)',abgleiter:'#6f9bc4'};
+ let rows='';
+ for(let i=0;i<3;i++){const day=dayKey(addDays(new Date(),i));let g,res,k,c;
+  try{g=signals(day);res=siteResults(day);k=scoreTopics(g,true)[0].k;c=dayCharacter(g,res)}catch(x){continue}
+  const dn=i===0?'Heute':i===1?'Morgen':cap(wd(day));
+  rows+='<button class="olrow'+(fday===i?' on':'')+'" data-fday="'+i+'"><span class="oldot" style="background:'+COL[c.c]+'"></span><span><b>'+esc(dn)+' · '+esc(c.l)+'</b><br><span class="small mute">Wetterlage: '+esc(TNAME[k])+(c.win?' · '+esc(c.win.site.name)+' '+c.win.win.a+'–'+(c.win.win.e+1)+' Uhr':'')+'</span><br><span class="small">'+esc(c.t)+'</span></span></button>';}
+ if(!rows) return '';
+ return '<section class="card"><h3 style="margin-top:0">Die nächsten drei Tage</h3>'+rows+'<p class="mute" style="margin:8px 0 0">Modell-Einschätzung aus ICON-D2 und ICON-EU, keine Flugfreigabe. Übermorgen ist die Prognose deutlich unsicherer.</p></section>';
+}
 function vFliegen(){
  if(!D) return vHeute();
  const day=dayKey(addDays(new Date(),fday)), dl=['heute','morgen','übermorgen'][fday];
@@ -1042,6 +1066,7 @@ function vFliegen(){
  const hp=D.pts[0], mids=[10,11,12,13,14,15,16].map(hr=>at(hp,day,hr)).filter(Boolean).map(h=>windAt(h,1500,hp.z0));
  const mw=mids.length?vmean(mids):null;
  let h='<h1 style="margin-top:calc(20px + env(safe-area-inset-top))">Wo geht '+dl+' was?</h1>';
+ h+=outlookCard();
  h+='<div class="opts">'+['Heute','Morgen','Übermorgen'].map((t,i)=>'<button class="opt'+(fday===i?' on':'')+'" data-fday="'+i+'">'+t+'</button>').join('')+'</div>';
  if(mw) h+='<section class="card" style="display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center">'+rose([],mw,72)+'<div><h3 style="margin:0">'+(mw.ws>=6?'Auf Starthöhe meist '+r0(mw.ws)+' km/h aus '+DIRTXT(mw.wd):'Auf Starthöhe kaum Wind')+'</h3><p class="small" style="margin:4px 0 0">'+
   (mw.ws>=6?'Dazu passen Startplätze, die nach '+DIRTXT(mw.wd)+' ausgerichtet sind'+(mw.ws<12?'. Bei so wenig Wind zählt auch die Sonne am Hang.':'.'):'Die Sonne entscheidet: vormittags Osthänge, mittags Südhänge, nachmittags Westhänge.')+'</p></div></section>';
