@@ -1395,6 +1395,7 @@ function weekTitle(acts){ // dominierende Entwicklungen, chronologisch
  const n={},first={};acts.forEach((a,i)=>{const k=a.k==='nebel'?'inversion':a.k;n[k]=(n[k]||0)+a.ds.length;if(first[k]==null)first[k]=i});
  let ks=Object.keys(n);if(ks.length>1)ks=ks.filter(k=>k!=='ruhig'||n.ruhig>=3);
  ks=ks.sort((a,b)=>n[b]-n[a]).slice(0,3).sort((a,b)=>first[a]-first[b]);
+ if(!ks.length) return 'Wochenrückblick';
  if(ks.length===1) return HOOK1[ks[0]];
  const w=ks.map(k=>HOOKN[k]);return 'Zwischen '+(w.length===2?w.join(' und '):w[0]+', '+w[1]+' und '+w[2]);
 }
@@ -1405,6 +1406,7 @@ function vWoche(){
  const O=W.obs,F=W.fc,c=W.days.filter(d=>O[d]&&F[d]&&isFinite(F[d].t3)&&isFinite(O[d].tmax));
  const miss=c.length?c.reduce((a,d)=>Math.abs(F[d].t3-O[d].tmax)>Math.abs(F[a].t3-O[a].tmax)?d:a):null, mv=miss?O[miss].tmax-F[miss].t3:0;
  const od=W.days.filter(d=>O[d]), gust=od.length?od.reduce((a,d)=>O[d].gust>O[a].gust?d:a):null, wet=od.length?od.reduce((a,d)=>O[d].pr>O[a].pr?d:a):null;
+ if(!acts.length) return '<div class="story"><section class="ch" style="--c1:#1d2b4a;--c2:#4a3f7a"><button class="linkbtn back" data-v="journal">← Journal</button><div class="kick">Wochenrückblick</div><h1>Die Wetterdaten der Woche fehlen</h1><p>'+esc(W.err?W.err.replace(/\.?$/,'.'):'Die Modelldaten der letzten sieben Tage kamen nicht vollständig an.')+' Meist hilft es, kurz zu warten und neu zu laden.</p><p><button class="cta" data-act="weekretry">Erneut laden</button></p></section></div>';
  const hook=weekTitle(acts);
  const range=new Date(W.a+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' bis '+new Date(W.b+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'});
  const fl=(S.flights||[]).filter(f=>f.date>=W.a&&f.date<=W.b), M0=MOOD[acts[0]?.k]||MOOD.ruhig, ML=MOOD[acts.at(-1)?.k]||MOOD.ruhig;
@@ -2271,6 +2273,7 @@ document.addEventListener('input',e=>{if(e.target.id==='pgk'){const q=document.q
 document.addEventListener('click',e=>{
  const nx=e.target.closest('.next'); if(nx&&nx.textContent.includes('↓')){const sec=nx.closest('.ch');let t=sec?.nextElementSibling;while(t&&!t.classList.contains('ch'))t=t.nextElementSibling;if(t){t.scrollIntoView({behavior:'smooth',block:'start'});return}}
  const b=e.target.closest('button'); if(!b) return;
+ if(b.dataset.act==='weekretry'){W=null;Wload=false;show('woche');return}
  if(b.dataset.act==='pghelp'){const h=document.getElementById('pghelp');h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden));return}
  const R=rec(), y=scrollY;
  if(b.dataset.v){show(b.dataset.v);scrollTo(0,0);return}
