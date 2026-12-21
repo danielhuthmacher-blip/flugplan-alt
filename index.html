@@ -57,7 +57,7 @@ label{display:block;margin:10px 0 4px;font-size:15px;font-weight:600}
 .hero h1{text-shadow:0 1px 12px rgba(0,0,0,.3);max-width:20ch}
 .hero .why{font-size:16px;opacity:.95;max-width:34ch}
 .map{width:100%;height:auto;display:block;border-radius:12px;background:light-dark(#cfe0ee,#152535)}
-html.storymode{scroll-snap-type:y proximity}
+
 html.storymode body{background:#14263a}
 .story{margin:0 -16px}
 .ch{position:relative;min-height:calc(100svh - 56px - env(safe-area-inset-bottom));scroll-snap-align:start;padding:calc(44px + env(safe-area-inset-top)) 22px 30px;color:#fff;background:linear-gradient(165deg,var(--c1),var(--c2));display:flex;flex-direction:column;justify-content:center;overflow:hidden}
@@ -83,7 +83,7 @@ html.storymode body{background:#14263a}
 .find{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:18px;padding:12px 14px;min-height:56px;font-weight:700;text-align:left;font-size:16px}
 .find.on{background:#fff;color:#14263a;border-color:#fff;animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.06)}}
-.next{margin-top:20px;opacity:.85;font-size:15px;font-weight:700;animation:bob 2.2s ease-in-out infinite}
+.next{margin-top:20px;opacity:.85;font-size:15px;font-weight:700;animation:bob 2.2s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:8px 0;align-self:flex-start}.qmark{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;opacity:.75}
 @keyframes bob{50%{transform:translateY(5px)}}
 .prog{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;pointer-events:none;max-width:720px;margin:0 auto}
 .prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .3s}.prog i.on{background:#fff}
@@ -1092,7 +1092,7 @@ function vMehr(){
   '<div class="card"><h3>Deine Grenzwerte</h3>'+[['launchWind','Startwind (km/h)'],['upperWind','Wind auf 3.000 m (km/h)'],['leeUpper','Lee: Wind von hinten über dem Grat (km/h)'],['gustSpread','Böenabstand (km/h)'],['foehnHpa','Föhn Bozen–Innsbruck (hPa)'],['cloudLow','Tiefe Wolken (%)']].map(([k,t])=>'<label for="l_'+k+'">'+t+'</label><input id="l_'+k+'" type="number" value="'+L[k]+'">').join('')+'</div>'+
   '<div class="card"><h3>Wettermodell</h3><p class="small">Gerechnet wird mit ICON-D2 des DWD (2 km), übermorgen mit ICON-EU. Das Schweizer ICON-CH1 (1 km) erscheint als zweite Meinung beim Startplatz.</p><label style="display:flex;gap:8px;align-items:center"><input id="ch1" type="checkbox"'+(S.ch1?' checked':'')+' style="width:auto"> Startwind, Böen und tiefe Wolken aus ICON-CH1 nehmen</label></div>'+
   '<div class="card"><h3>Groundhandling-Plätze</h3><p class="small">Eine Zeile pro Platz: Name; Breite; Länge. Die Koordinaten sind vorbelegt und nur ungefähr, prüf sie auf der Karte.</p><textarea id="ghsp" rows="5" style="font-family:ui-monospace,monospace;font-size:13px">'+esc(ghSpots().map(x=>x.name+'; '+x.lat+'; '+x.lon).join('\n'))+'</textarea></div>'+
-  '<div class="card"><h3>Paraglidable</h3><p class="small">Dein API-Schlüssel gilt für bis zu 10 Spots, die du auf <a href="https://paraglidable.com/?api" target="_blank" rel="noopener">paraglidable.com</a> auf der Karte anlegst. Der Schlüssel bleibt nur in dieser App auf diesem Gerät.</p><label for="pgk">API-Schlüssel</label><input id="pgk" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(S.pgKey||'')+'"></div>'+
+  '<div class="card"><h3>Paraglidable</h3><p class="small">Dein API-Schlüssel gilt für bis zu 10 Spots, die du auf <a href="https://paraglidable.com/?api" target="_blank" rel="noopener">paraglidable.com</a> auf der Karte anlegst. Der Schlüssel bleibt nur in dieser App auf diesem Gerät.</p><label for="pgk" style="display:flex;align-items:center;gap:8px">API-Schlüssel<button type="button" class="qmark" data-act="pghelp" aria-label="Was bringt der Schlüssel?" aria-expanded="false"'+(S.pgKey?' hidden':'')+'>?</button></label><input id="pgk" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(S.pgKey||'')+'"><div id="pghelp" class="panel light small" hidden style="margin-top:10px"><p style="margin-top:0"><b>Was der Schlüssel bringt:</b> Paraglidable schätzt für deine Spots, wie wahrscheinlich ein fliegbarer Tag ist. Dahinter steckt ein Modell, das aus vielen gemeldeten Flügen gelernt hat. In Kapitel 6 erscheint das als dritte Meinung neben ICON-D2 und ICON-CH1. Ohne Schlüssel funktioniert die App genauso, nur ohne diese Einschätzung.</p><p><b>So bekommst du ihn:</b></p><ol style="margin:0 0 8px;padding-left:20px"><li><a href="https://paraglidable.com/?api" target="_blank" rel="noopener">paraglidable.com/?api</a> öffnen und anmelden.</li><li>Auf der Karte bis zu 10 Spots anlegen, also die Startplätze, die dich interessieren. Ein Schlüssel gilt für alle.</li><li>Den angezeigten API-Schlüssel kopieren.</li><li>Hier einfügen und unten auf „Speichern und neu laden“ tippen.</li></ol><p style="margin-bottom:0">Der Schlüssel bleibt nur in der App auf diesem Gerät.</p></div></div>'+
   '<p><button class="btn" data-act="saveset">Speichern und neu laden</button></p>'+
   '<div class="card small"><h3>Woher die Daten kommen</h3><p>Wetter: ICON-D2 und ICON-EU des DWD, ICON-CH1 von MeteoSchweiz, über <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Flugwahrscheinlichkeit: <a href="https://paraglidable.com/" target="_blank" rel="noopener">Paraglidable</a>. Startplätze: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL). Text: Deutscher Wetterdienst. Ländergrenzen: Natural Earth.</p>'+
   '<h3>Datenschutz</h3><p>'+esc(PRIV)+'</p><p><b>Lernbegleiter, keine Flugfreigabe.</b> Ob du fliegst, entscheidest du am Start.</p>'+
@@ -2250,8 +2250,11 @@ function extrasHTML(k,g,day){
 
 /* ---------- Ereignisse ---------- */
 const num=id=>{const e=$(id);return e?+String(e.value).replace(',','.'):NaN};
+document.addEventListener('input',e=>{if(e.target.id==='pgk'){const q=document.querySelector('.qmark[data-act="pghelp"]');if(q)q.hidden=!!e.target.value.trim()}});
 document.addEventListener('click',e=>{
+ const nx=e.target.closest('.next'); if(nx&&nx.textContent.includes('↓')){const sec=nx.closest('.ch');let t=sec?.nextElementSibling;while(t&&!t.classList.contains('ch'))t=t.nextElementSibling;if(t){t.scrollIntoView({behavior:'smooth',block:'start'});return}}
  const b=e.target.closest('button'); if(!b) return;
+ if(b.dataset.act==='pghelp'){const h=document.getElementById('pghelp');h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden));return}
  const R=rec(), y=scrollY;
  if(b.dataset.v){show(b.dataset.v);scrollTo(0,0);return}
  if(b.dataset.flight){openFlight(b.dataset.flight);return}
